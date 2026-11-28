@@ -49,7 +49,7 @@
     --header-bg:linear-gradient(135deg,#0b63d6,#2d8cea); --header-text:#ffffff;
     --hdr-btn:rgba(255,255,255,.18); --hdr-active-bg:#ffffff; --hdr-active-text:#0b4fae;
     --tag-bg:#e4efff; --tag-text:#0b4fae; --input-bg:#ffffff; --option-bg:#ffffff; --focus:#0b63d6;
-    --blur:none;
+    --menu-bg:#ffffff; --blur:none;
   }
   :root[data-theme="dark"] {
     --bg:#0e1726; --surface:#17233a; --surface2:#1d2c47; --text:#e8eef7; --muted:#9fb2ca;
@@ -58,7 +58,7 @@
     --header-bg:linear-gradient(135deg,#102244,#18376a); --header-text:#f1f6ff;
     --hdr-btn:rgba(255,255,255,.12); --hdr-active-bg:#4aa8ff; --hdr-active-text:#06192e;
     --tag-bg:#1e3a63; --tag-text:#9bd2ff; --input-bg:#111d33; --option-bg:#17233a; --focus:#8fd0ff;
-    --blur:none;
+    --menu-bg:#17233a; --blur:none;
   }
   :root[data-theme="glass"] {
     --bg:#0a1a33; --surface:rgba(14,28,52,.52); --surface2:rgba(255,255,255,.10); --text:#f4f8ff; --muted:#c6d6ea;
@@ -67,35 +67,44 @@
     --header-bg:rgba(14,28,52,.42); --header-text:#ffffff;
     --hdr-btn:rgba(255,255,255,.16); --hdr-active-bg:rgba(255,255,255,.92); --hdr-active-text:#0a1a33;
     --tag-bg:rgba(108,188,255,.24); --tag-text:#e0f0ff; --input-bg:rgba(255,255,255,.12); --option-bg:#12233f; --focus:#9fd8ff;
-    --blur:blur(16px) saturate(140%);
+    --menu-bg:#12233f; --blur:blur(16px) saturate(140%);
   }
 
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
 
-  /* Фон для Glass: отдельный слой, плавно появляется */
+  /* Фон для Glass */
   body::before { content:""; position:fixed; inset:0; z-index:-1; background:var(--glass-bg, none) center / cover no-repeat; opacity:0; transition:opacity .45s ease; pointer-events:none; }
   :root[data-theme="glass"] body::before { opacity:1; }
 
   /* Плавный переход между темами */
-  body, header, .card, .tools input, .tools select, .tag, .resume, .hbtn, .read, .cover, .resume button, .dl {
+  body, header, .card, .scard, .tools input, .tools select, .tag, .resume, .hbtn, .read, .cover, .resume button, .dl, .bar {
     transition:background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
   }
 
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-  header button:focus-visible, header select:focus-visible { outline-color:#ffffff; }
+  header button:focus-visible { outline-color:#ffffff; }
 
-  header { background:var(--header-bg); color:var(--header-text); padding:14px 16px 26px; text-align:center;
+  header { position:relative; z-index:20; background:var(--header-bg); color:var(--header-text); padding:14px 16px 26px; text-align:center;
     -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-bottom:1px solid transparent; }
   :root[data-theme="glass"] header { border-bottom-color:var(--border); }
-  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:960px; margin:0 auto 18px; flex-wrap:wrap; }
-  .themes, .langs { display:flex; gap:6px; align-items:center; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:960px; margin:0 auto 18px; }
+  .langs { display:flex; gap:6px; align-items:center; }
   .hbtn { background:var(--hdr-btn); color:var(--header-text); border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:38px; }
-  .hbtn[aria-pressed="true"], .hbtn.active { background:var(--hdr-active-bg); color:var(--hdr-active-text); font-weight:600; }
-  select.hbtn { max-width:130px; }
-  select.hbtn option { background:var(--option-bg); color:var(--text); }
+  .hbtn.active { background:var(--hdr-active-bg); color:var(--hdr-active-text); font-weight:600; }
   header h1 { margin:0 0 6px; font-size:30px; letter-spacing:.3px; }
   header p { margin:0; opacity:.92; }
+
+  /* Кнопка и меню выбора темы */
+  .themewrap { position:relative; }
+  .tmenu { position:absolute; top:calc(100% + 8px); left:0; min-width:200px; background:var(--menu-bg); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:8px; box-shadow:var(--shadow-hover); display:flex; flex-direction:column; gap:4px; z-index:30; text-align:left; }
+  .tmenu[hidden] { display:none; }
+  .tm { background:transparent; color:var(--text); border:0; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:15px; text-align:left; display:flex; gap:8px; align-items:center; min-height:42px; }
+  .tm:hover { background:var(--surface2); }
+  .tm[aria-pressed="true"] { background:var(--tag-bg); color:var(--tag-text); font-weight:700; }
+  .tmenu select { margin-top:4px; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--input-bg); color:var(--text); font-size:15px; }
+  .tmenu select[hidden] { display:none; }
+  .tmenu select option { background:var(--option-bg); color:var(--text); }
 
   main { max-width:960px; margin:0 auto; padding:22px 16px 60px; }
   .tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
@@ -105,6 +114,26 @@
   .tools select option { background:var(--option-bg); color:var(--text); }
   .tools input { flex:1; min-width:200px; }
   #count { color:var(--muted); margin-bottom:12px; font-size:14px; }
+  #count:empty { display:none; }
+
+  .sec-title { margin:0 0 10px; font-size:16px; color:var(--muted); font-weight:600; }
+  .cont { margin-bottom:18px; }
+
+  /* Каталог предметов */
+  .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .scard { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:var(--shadow); display:flex; gap:14px; align-items:center; cursor:pointer; text-align:left; color:var(--text); font:inherit; width:100%;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); transition:background-color .3s ease, border-color .3s ease, box-shadow .25s ease, transform .25s ease; }
+  .scard:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+  .scard .sname { font-weight:700; font-size:17px; }
+  .scard .smeta { color:var(--muted); font-size:13px; margin-top:3px; line-height:1.35; }
+  .crumb { display:flex; align-items:center; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+  .crumb button { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 14px; font-size:15px; cursor:pointer; min-height:40px; }
+  .crumb h2 { margin:0; font-size:22px; }
+  .author { margin:22px 0 10px; font-size:18px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .author span { color:var(--muted); font-size:13px; font-weight:400; }
+
+  .bar { display:block; width:100%; text-align:left; background:var(--surface); color:var(--text); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:14px; padding:12px 14px; margin-bottom:14px; box-shadow:var(--shadow); cursor:pointer; font-size:15px; font-weight:600;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
 
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px;
@@ -120,7 +149,7 @@
   .card .dl { text-align:center; color:var(--muted); font-size:13px; text-decoration:none; padding:4px; }
   .card .dl:hover { text-decoration:underline; }
 
-  .resume { display:none; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:14px; padding:12px 14px; margin-bottom:14px; box-shadow:var(--shadow); align-items:center; justify-content:space-between; gap:10px;
+  .resume { display:flex; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:var(--shadow); align-items:center; justify-content:space-between; gap:10px;
     -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
   .resume span { font-size:14px; }
   .resume button { background:var(--accent); color:var(--accent-text); border:0; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; white-space:nowrap; }
@@ -128,16 +157,44 @@
   footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
   :root[data-theme="glass"] footer { color:#e3edf9; text-shadow:0 1px 3px rgba(0,0,0,.5); }
 
-  /* Читалка (всегда тёмная, чтобы глаза не уставали) */
-  #reader { position:fixed; inset:0; z-index:100; background:#202124; display:none; flex-direction:column; height:100vh; height:100dvh; }
+  /* ===== Читалка (всегда тёмная) ===== */
+  #reader { position:fixed; inset:0; z-index:100; background:#1c1d20; display:none; flex-direction:column; height:100vh; height:100dvh; color:#fff; }
   #reader.open { display:flex; }
-  .rbar { display:flex; align-items:center; gap:10px; background:#2b2d31; color:#fff; padding:0 8px; height:52px; flex:0 0 52px; }
-  .rbar button { background:transparent; color:#fff; border:0; font-size:15px; padding:10px 12px; cursor:pointer; border-radius:8px; }
-  .rbar button:active { background:rgba(255,255,255,.12); }
-  .rbar button:focus-visible { outline:3px solid #8fd0ff; }
-  .rbar .rtitle { flex:1; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #rframe { flex:1; width:100%; border:0; background:#202124; }
-  .rload { position:absolute; top:52px; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#aaa; pointer-events:none; }
+  .tabs { display:flex; gap:4px; overflow-x:auto; background:#141518; padding:6px 6px 0; flex:0 0 auto; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { display:flex; align-items:center; gap:6px; max-width:190px; min-width:110px; background:#2b2d31; color:#cfd3da; border-radius:10px 10px 0 0; padding:8px 6px 8px 12px; font-size:13px; cursor:pointer; flex:0 0 auto; }
+  .tab.active { background:#3a3d44; color:#fff; }
+  .tab .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; text-align:left; }
+  .tab .x { border:0; background:transparent; color:inherit; font-size:15px; cursor:pointer; padding:4px 6px; border-radius:6px; line-height:1; }
+  .tab .x:hover { background:rgba(255,255,255,.15); }
+  .rtools { display:flex; flex-wrap:wrap; align-items:center; gap:4px; background:#3a3d44; padding:6px 8px; flex:0 0 auto; }
+  .rb { background:transparent; color:#fff; border:0; font-size:17px; min-width:40px; height:40px; padding:0 10px; cursor:pointer; border-radius:10px; }
+  .rb:active, .rb:hover { background:rgba(255,255,255,.14); }
+  .rb.on { background:rgba(255,255,255,.22); }
+  .rb:focus-visible, .tab:focus-visible, .pg-in:focus-visible { outline:3px solid #8fd0ff; outline-offset:1px; }
+  .grp { display:inline-flex; align-items:center; gap:4px; }
+  .pg-in { width:58px; height:36px; border-radius:8px; border:1px solid #5a5e66; background:#26282c; color:#fff; font-size:16px; text-align:center; }
+  #pgtot { color:#cfd3da; font-size:14px; min-width:34px; }
+  .sp { flex:1; }
+  #reader.noctl .pc { display:none; }
+  .views { position:relative; flex:1; min-height:0; }
+  .viewer { position:absolute; inset:0; overflow:auto; background:#202124; display:none; -webkit-overflow-scrolling:touch; }
+  .viewer.show { display:block; }
+  .pages { width:max-content; min-width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px 0 40px; }
+  .pg { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.5); flex:0 0 auto; }
+  .pg canvas { display:block; }
+  .viewer.inv canvas { filter:invert(1) hue-rotate(180deg); }
+  .viewer.inv .pg { background:#111; }
+  .viewer iframe { width:100%; height:100%; border:0; display:block; }
+  .vmsg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#aaa; pointer-events:none; }
+  #bmpanel { position:absolute; right:8px; top:8px; width:min(320px,92vw); max-height:70%; overflow:auto; background:#2b2d31; border:1px solid #4a4d55; border-radius:14px; padding:10px; z-index:5; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  #bmpanel[hidden] { display:none; }
+  .bmh { font-weight:700; margin:2px 4px 8px; }
+  .bme { color:#aab; font-size:14px; padding:6px 4px; }
+  .bmr { display:flex; gap:6px; align-items:center; margin-bottom:4px; }
+  .bmg { flex:1; text-align:left; background:#3a3d44; color:#fff; border:0; border-radius:10px; padding:11px 12px; font-size:15px; cursor:pointer; }
+  .bmx { background:transparent; color:#cfd3da; border:0; border-radius:10px; width:40px; height:40px; cursor:pointer; font-size:15px; }
+  .bmx:hover { background:rgba(255,255,255,.12); }
 
   /* Если браузер не умеет размытие, делаем карточки плотнее */
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
@@ -148,25 +205,29 @@
     .hbtn .lbl { display:none; }
     .hbtn { padding:8px 11px; }
     header h1 { font-size:26px; }
+    .rb { min-width:38px; padding:0 8px; }
   }
   @media (prefers-reduced-motion:reduce) {
     * { transition:none !important; animation:none !important; }
-    .card:hover { transform:none; }
+    .card:hover, .scard:hover { transform:none; }
   }
 </style>
 </head>
 <body>
 <header>
   <div class="topbar">
-    <div class="themes" role="group" id="themes">
-      <button class="hbtn" data-theme-btn="light" aria-pressed="false" title="Light"><span aria-hidden="true">☀️</span><span class="lbl">Light</span></button>
-      <button class="hbtn" data-theme-btn="dark" aria-pressed="false" title="Dark"><span aria-hidden="true">🌙</span><span class="lbl">Dark</span></button>
-      <button class="hbtn" data-theme-btn="glass" aria-pressed="false" title="Glass"><span aria-hidden="true">🪟</span><span class="lbl">Glass</span></button>
-      <select id="bgsel" class="hbtn" hidden></select>
+    <div class="themewrap">
+      <button class="hbtn" id="theme-btn" type="button" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">🎨</span><span class="lbl" id="theme-lbl"></span></button>
+      <div class="tmenu" id="tmenu" hidden>
+        <button class="tm" type="button" data-theme-btn="light" aria-pressed="false"><span aria-hidden="true">☀️</span> Light</button>
+        <button class="tm" type="button" data-theme-btn="dark" aria-pressed="false"><span aria-hidden="true">🌙</span> Dark</button>
+        <button class="tm" type="button" data-theme-btn="glass" aria-pressed="false"><span aria-hidden="true">🪟</span> Glass</button>
+        <select id="bgsel" hidden></select>
+      </div>
     </div>
     <div class="langs">
-      <button class="hbtn" id="btn-kz">ҚАЗ</button>
-      <button class="hbtn active" id="btn-ru">РУС</button>
+      <button class="hbtn" id="btn-kz" type="button">ҚАЗ</button>
+      <button class="hbtn active" id="btn-ru" type="button">РУС</button>
     </div>
   </div>
   <h1>NexusMedLibrary</h1>
@@ -174,34 +235,52 @@
 </header>
 
 <main>
-  <div id="resume" class="resume"><span id="resume-text"></span><button id="resume-btn"></button></div>
   <div class="tools">
     <input id="search" type="search">
-    <select id="subject"></select>
     <select id="booklang"></select>
   </div>
   <div id="count"></div>
-  <div id="grid" class="grid"></div>
-  <div id="empty" class="empty" style="display:none;"></div>
+  <div id="content"></div>
 </main>
 <footer id="footer"></footer>
 
 <div id="reader">
-  <div class="rbar">
-    <button id="rback"></button>
-    <div class="rtitle" id="rtitle"></div>
-    <button id="rdl"></button>
+  <div class="tabs" id="tabs"></div>
+  <div class="rtools">
+    <button class="rb" id="rback" type="button"></button>
+    <span class="grp pc">
+      <button class="rb" id="pprev" type="button">‹</button>
+      <input class="pg-in" id="pgin" type="number" min="1" inputmode="numeric">
+      <span id="pgtot"></span>
+      <button class="rb" id="pnext" type="button">›</button>
+    </span>
+    <button class="rb pc" id="bmadd" type="button">☆</button>
+    <button class="rb pc" id="bmlist" type="button">🔖</button>
+    <span class="sp"></span>
+    <button class="rb pc" id="zout" type="button">−</button>
+    <button class="rb pc" id="zin" type="button">+</button>
+    <button class="rb pc" id="inv" type="button">🌓</button>
+    <button class="rb" id="rdl" type="button">⬇</button>
   </div>
-  <div class="rload" id="rload"></div>
-  <iframe id="rframe" allow="fullscreen" title="reader"></iframe>
+  <div class="views" id="views">
+    <div id="bmpanel" hidden></div>
+  </div>
 </div>
 
 <script src="books.js"></script>
 <script>
+/* ===== НАСТРОЙКА ЧИТАЛКИ =====
+   Вставьте сюда ключ Google (Drive API), и включатся: память страницы,
+   закладки, плавная прокрутка. Пока ключа нет, книги открываются
+   через просмотр Google Drive (работает, но без памяти страницы). */
+const DRIVE_API_KEY = "";
+const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
 /* ===== ФОНЫ ДЛЯ ТЕМЫ GLASS =====
    Чтобы добавить новый фон: загрузи картинку в репозиторий (например, bg-spring.jpg)
    и добавь одну строку: spring: { label: "Весна", url: "bg-spring.jpg" }
-   После этого в шапке в теме Glass появится выбор фона. */
+   После этого в меню темы Glass появится выбор фона. */
 const BACKGROUNDS = {
   winter: {
     label: "Зима",
@@ -232,44 +311,86 @@ const BACKGROUNDS = {
 const T = {
   ru: {
     subtitle: "Бесплатная медицинская библиотека для студентов",
-    search: "Поиск по названию...",
-    allSubjects: "Все предметы",
+    search: "Поиск по названию, автору...",
     allLangs: "Все языки",
     read: "Читать",
+    continueBtn: "Продолжить",
     download: "Скачать",
     back: "← Назад",
     loading: "Загрузка книги...",
     found: "Найдено книг: ",
+    booksCount: "Книг: ",
     empty: "Ничего не найдено",
-    resume: "Вы читали: ",
-    resumeBtn: "Продолжить",
-    theme: "Тема оформления",
+    catalog: "← Каталог",
+    otherAuthors: "Другие авторы",
+    continueTitle: "Продолжить чтение",
+    pageShort: "стр.",
+    pageWord: "Страница",
+    openReader: "📖 Открыть читалку, вкладок: ",
+    theme: "Тема",
+    themeAria: "Выбор темы оформления",
     bg: "Фон",
+    prev: "Предыдущая страница",
+    next: "Следующая страница",
+    bmAdd: "Закладка на этой странице",
+    bmShow: "Все закладки",
+    bookmarks: "Закладки",
+    noBookmarks: "Закладок пока нет. Нажмите звёздочку на нужной странице.",
+    zoomOut: "Уменьшить",
+    zoomIn: "Увеличить",
+    night: "Тёмные страницы",
+    close: "Закрыть",
     footer: "Сайт для студентов, бесплатно"
   },
   kz: {
     subtitle: "Студенттерге арналған тегін медициналық кітапхана",
-    search: "Атауы бойынша іздеу...",
-    allSubjects: "Барлық пәндер",
+    search: "Атауы, авторы бойынша іздеу...",
     allLangs: "Барлық тілдер",
     read: "Оқу",
+    continueBtn: "Жалғастыру",
     download: "Жүктеу",
     back: "← Артқа",
     loading: "Кітап жүктелуде...",
     found: "Табылған кітаптар: ",
+    booksCount: "Кітап: ",
     empty: "Ештеңе табылмады",
-    resume: "Сіз оқыдыңыз: ",
-    resumeBtn: "Жалғастыру",
-    theme: "Безендіру тақырыбы",
+    catalog: "← Каталог",
+    otherAuthors: "Басқа авторлар",
+    continueTitle: "Оқуды жалғастыру",
+    pageShort: "бет",
+    pageWord: "Бет",
+    openReader: "📖 Оқу терезесін ашу, беттер: ",
+    theme: "Тақырып",
+    themeAria: "Безендіру тақырыбын таңдау",
     bg: "Фон",
+    prev: "Алдыңғы бет",
+    next: "Келесі бет",
+    bmAdd: "Осы бетке бетбелгі",
+    bmShow: "Барлық бетбелгілер",
+    bookmarks: "Бетбелгілер",
+    noBookmarks: "Бетбелгі жоқ. Керекті бетте жұлдызшаны басыңыз.",
+    zoomOut: "Кішірейту",
+    zoomIn: "Үлкейту",
+    night: "Қараңғы беттер",
+    close: "Жабу",
     footer: "Студенттерге арналған тегін сайт"
   }
 };
 const LANG_NAMES = { kz: "Қазақша", ru: "Русский", en: "English" };
 let lang = localStorage.getItem("lang") || "ru";
-let current = null;
+let currentSubject = null;
 
 const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
 
 /* ===== ТЕМЫ ===== */
 function setTheme(name) {
@@ -281,19 +402,16 @@ function setTheme(name) {
   });
   updateBgPicker();
 }
-
 function bgValue(bg) {
   if (bg.url) return 'url("' + bg.url + '")';
   return 'url("data:image/svg+xml,' + encodeURIComponent(bg.svg) + '")';
 }
-
 function setBg(key) {
   if (!BACKGROUNDS[key]) key = Object.keys(BACKGROUNDS)[0];
   document.documentElement.style.setProperty("--glass-bg", bgValue(BACKGROUNDS[key]));
   try { localStorage.setItem("bg", key); } catch (e) {}
   $("bgsel").value = key;
 }
-
 function initBackgrounds() {
   const sel = $("bgsel");
   sel.innerHTML = Object.keys(BACKGROUNDS).map(k => '<option value="' + k + '">' + BACKGROUNDS[k].label + "</option>").join("");
@@ -302,66 +420,592 @@ function initBackgrounds() {
   setBg(saved);
   sel.onchange = () => setBg(sel.value);
 }
-
 function updateBgPicker() {
   const show = document.documentElement.getAttribute("data-theme") === "glass" && Object.keys(BACKGROUNDS).length > 1;
   $("bgsel").hidden = !show;
 }
-
+function closeMenu() {
+  $("tmenu").hidden = true;
+  $("theme-btn").setAttribute("aria-expanded", "false");
+}
+$("theme-btn").onclick = e => {
+  e.stopPropagation();
+  const open = $("tmenu").hidden;
+  $("tmenu").hidden = !open;
+  $("theme-btn").setAttribute("aria-expanded", open ? "true" : "false");
+};
+document.addEventListener("click", e => {
+  if (!$("tmenu").hidden && !$("tmenu").contains(e.target) && !$("theme-btn").contains(e.target)) closeMenu();
+});
 document.querySelectorAll("[data-theme-btn]").forEach(b => {
   b.onclick = () => setTheme(b.getAttribute("data-theme-btn"));
 });
 
-/* ===== ЧИТАЛКА ===== */
+/* ===== ДАННЫЕ О ЧТЕНИИ (хранятся в браузере) ===== */
+let positions = store.get("nml_pos", {});
+let bookmarks = store.get("nml_bm", {});
+let invert = store.get("nml_inv", false);
+
 function driveId(link) {
-  const m = link.match(/[?&]id=([\w-]+)/) || link.match(/\/d\/([\w-]+)/);
+  const m = (link || "").match(/[?&]id=([\w-]+)/) || (link || "").match(/\/d\/([\w-]+)/);
   return m ? m[1] : null;
 }
+function bookId(b) { return driveId(b.link) || b.title; }
+function savePos(b, page, total) {
+  positions[bookId(b)] = { page: page, total: total, t: Date.now() };
+  store.set("nml_pos", positions);
+}
+function recents() {
+  return BOOKS.map(b => ({ b: b, p: positions[bookId(b)] }))
+    .filter(x => x.p)
+    .sort((a, b) => b.p.t - a.p.t)
+    .slice(0, 3);
+}
 
-function openReader(b, fromPop) {
-  const id = driveId(b.link);
-  if (!id) { window.open(b.link, "_blank"); return; }
-  current = b;
-  try { localStorage.setItem("last", b.title); } catch (e) {}
-  $("rtitle").textContent = b.title;
-  $("rload").style.display = "flex";
-  $("rframe").onload = () => { $("rload").style.display = "none"; };
-  $("rframe").src = "https://drive.google.com/file/d/" + id + "/preview";
+/* ===== КАТАЛОГ ===== */
+function filtered() {
+  const q = $("search").value.trim().toLowerCase();
+  const bl = $("booklang").value;
+  return BOOKS.filter(b =>
+    (!q || (b.title + " " + (b.author || "") + " " + b.subject).toLowerCase().includes(q)) &&
+    (!bl || b.lang === bl)
+  );
+}
+function makeCard(b) {
+  const t = T[lang];
+  const c = el("div", "card");
+  const head = el("div", "card-head");
+  const cover = el("div", "cover", (b.subject || "?").charAt(0).toUpperCase());
+  cover.setAttribute("aria-hidden", "true");
+  head.appendChild(cover);
+  head.appendChild(el("h3", null, b.title));
+  c.appendChild(head);
+  const tags = el("div", "tags");
+  tags.appendChild(el("span", "tag", b.subject));
+  if (b.author) tags.appendChild(el("span", "tag", b.author));
+  tags.appendChild(el("span", "tag", LANG_NAMES[b.lang] || b.lang));
+  c.appendChild(tags);
+  const p = positions[bookId(b)];
+  const r = el("button", "read", p && p.page > 1 ? t.continueBtn + " (" + t.pageShort + " " + p.page + ")" : t.read);
+  r.type = "button";
+  r.onclick = () => openBook(b);
+  c.appendChild(r);
+  const a = el("a", "dl", t.download);
+  a.href = b.link; a.target = "_blank"; a.rel = "noopener";
+  c.appendChild(a);
+  return c;
+}
+function grid(list) {
+  const g = el("div", "grid");
+  list.forEach(b => g.appendChild(makeCard(b)));
+  return g;
+}
+function subjectList(list) {
+  const order = [];
+  (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).forEach(s => { if (order.indexOf(s) < 0) order.push(s); });
+  list.forEach(b => { if (order.indexOf(b.subject) < 0) order.push(b.subject); });
+  return order.filter(s => list.some(b => b.subject === s));
+}
+function openSubject(s) {
+  currentSubject = s;
+  history.pushState({ subject: s }, "");
+  render();
+  window.scrollTo(0, 0);
+}
+function goHome() {
+  if (history.state && history.state.subject) history.back();
+  else { currentSubject = null; render(); }
+}
+function render() {
+  const t = T[lang];
+  const box = $("content");
+  box.innerHTML = "";
+  const q = $("search").value.trim();
+  const list = filtered();
+  $("count").textContent = q ? t.found + list.length : "";
+
+  if (tabs.length) {
+    const bar = el("button", "bar", t.openReader + tabs.length);
+    bar.type = "button";
+    bar.onclick = () => showReader();
+    box.appendChild(bar);
+  }
+
+  const rec = recents();
+  if (!q && !currentSubject && rec.length) {
+    const sec = el("div", "cont");
+    sec.appendChild(el("h2", "sec-title", t.continueTitle));
+    rec.forEach(x => {
+      const row = el("div", "resume");
+      const txt = x.b.title + (x.p.page > 1 ? " (" + t.pageShort + " " + x.p.page + (x.p.total ? " / " + x.p.total : "") + ")" : "");
+      row.appendChild(el("span", null, txt));
+      const bt = el("button", null, t.continueBtn);
+      bt.type = "button";
+      bt.onclick = () => openBook(x.b);
+      row.appendChild(bt);
+      sec.appendChild(row);
+    });
+    box.appendChild(sec);
+  }
+
+  if (q) {
+    if (!list.length) box.appendChild(el("div", "empty", t.empty));
+    else box.appendChild(grid(list));
+    return;
+  }
+
+  if (!currentSubject) {
+    const subs = subjectList(list);
+    if (!subs.length) { box.appendChild(el("div", "empty", t.empty)); return; }
+    const g = el("div", "sgrid");
+    subs.forEach(s => {
+      const items = list.filter(b => b.subject === s);
+      const authors = [];
+      items.forEach(b => { if (b.author && authors.indexOf(b.author) < 0) authors.push(b.author); });
+      const c = el("button", "scard");
+      c.type = "button";
+      const cv = el("div", "cover", s.charAt(0).toUpperCase());
+      cv.setAttribute("aria-hidden", "true");
+      c.appendChild(cv);
+      const info = el("div");
+      info.appendChild(el("div", "sname", s));
+      info.appendChild(el("div", "smeta", t.booksCount + items.length + (authors.length ? " · " + authors.join(", ") : "")));
+      c.appendChild(info);
+      c.onclick = () => openSubject(s);
+      g.appendChild(c);
+    });
+    box.appendChild(g);
+    return;
+  }
+
+  const crumb = el("div", "crumb");
+  const back = el("button", null, t.catalog);
+  back.type = "button";
+  back.onclick = goHome;
+  crumb.appendChild(back);
+  crumb.appendChild(el("h2", null, currentSubject));
+  box.appendChild(crumb);
+  const items = list.filter(b => b.subject === currentSubject);
+  if (!items.length) { box.appendChild(el("div", "empty", t.empty)); return; }
+  const groups = [];
+  items.forEach(b => {
+    const key = b.author || "";
+    let g = groups.find(x => x.key === key);
+    if (!g) { g = { key: key, books: [] }; groups.push(g); }
+    g.books.push(b);
+  });
+  const hasNamed = groups.some(g => g.key);
+  groups.forEach(g => {
+    if (hasNamed) {
+      const h = el("h3", "author", g.key || t.otherAuthors);
+      h.appendChild(el("span", null, t.booksCount + g.books.length));
+      box.appendChild(h);
+    }
+    box.appendChild(grid(g.books));
+  });
+}
+
+/* ===== ЧИТАЛКА ===== */
+const tabs = [];
+let activeId = null;
+let readerOpen = false;
+let pdfjsPromise = null;
+
+function activeTab() { return tabs.find(t => t.id === activeId) || null; }
+
+function ensurePdfJs() {
+  if (window.pdfjsLib) return Promise.resolve();
+  if (pdfjsPromise) return pdfjsPromise;
+  pdfjsPromise = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = PDFJS_URL;
+    s.onload = () => {
+      try { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; res(); } catch (e) { rej(e); }
+    };
+    s.onerror = () => { pdfjsPromise = null; rej(new Error("pdfjs")); };
+    document.head.appendChild(s);
+  });
+  return pdfjsPromise;
+}
+
+function showReader() {
+  readerOpen = true;
   $("reader").classList.add("open");
   document.body.style.overflow = "hidden";
-  if (!fromPop) history.pushState({ reader: true }, "");
+  if (!(history.state && history.state.reader)) history.pushState({ reader: true, subject: currentSubject }, "");
+  syncActive();
 }
-
-function closeReader() {
+function hideReader() {
+  readerOpen = false;
   $("reader").classList.remove("open");
-  $("rframe").src = "about:blank";
   document.body.style.overflow = "";
-  current = null;
-  showResume();
+  $("bmpanel").hidden = true;
+  render();
 }
 
-window.addEventListener("popstate", () => {
-  if ($("reader").classList.contains("open")) closeReader();
-});
-$("rback").onclick = () => {
-  if (history.state && history.state.reader) history.back(); else closeReader();
-};
-$("rdl").onclick = () => { if (current) window.open(current.link, "_blank"); };
+function openBook(b) {
+  if (!driveId(b.link)) { window.open(b.link, "_blank"); return; }
+  const id = bookId(b);
+  let tab = tabs.find(t => t.id === id);
+  if (!tab) {
+    if (tabs.length >= 5) {
+      const victim = tabs.find(t => t.id !== activeId);
+      if (victim) closeTab(victim.id, true);
+    }
+    tab = makeTab(b, id);
+    tabs.push(tab);
+  }
+  activeId = id;
+  tabs.forEach(t => t.el.classList.toggle("show", t.id === id));
+  renderTabs();
+  showReader();
+}
 
-function showResume() {
-  let last = null;
-  try { last = localStorage.getItem("last"); } catch (e) {}
-  const b = BOOKS.find(x => x.title === last);
-  const box = $("resume");
-  if (!b) { box.style.display = "none"; return; }
+function makeTab(b, id) {
+  const tab = {
+    id: id, book: b, el: el("div", "viewer"), mode: "pdf", pdf: null, pages: [], total: 0,
+    current: 1, zoom: 1, ratio: 1.414, w: 0, cw: 0, gen: 0, io: null, wrap: null,
+    closed: false, ready: false, pending: 0, saveTimer: 0, raf: 0
+  };
+  tab.el.classList.toggle("inv", invert);
+  $("views").appendChild(tab.el);
+  loadTab(tab);
+  return tab;
+}
+
+function activateTab(id) {
+  activeId = id;
+  tabs.forEach(t => t.el.classList.toggle("show", t.id === id));
+  renderTabs();
+  syncActive();
+}
+
+/* Подгоняет размеры и страницу активной вкладки после показа */
+function syncActive() {
+  const tab = activeTab();
+  if (tab && tab.ready && tab.mode === "pdf" && readerOpen) {
+    checkSize(tab);
+    if (tab.pending) { const p = tab.pending; tab.pending = 0; goToPage(tab, p); }
+  }
+  refreshToolbar();
+}
+
+async function loadTab(tab) {
   const t = T[lang];
-  $("resume-text").textContent = t.resume + b.title;
-  $("resume-btn").textContent = t.resumeBtn;
-  $("resume-btn").onclick = () => openReader(b);
-  box.style.display = "flex";
+  tab.el.appendChild(el("div", "vmsg", t.loading));
+  if (!DRIVE_API_KEY) { useIframe(tab); return; }
+  try {
+    await ensurePdfJs();
+    if (tab.closed) return;
+    const id = driveId(tab.book.link);
+    const url = "https://www.googleapis.com/drive/v3/files/" + id + "?alt=media&key=" + encodeURIComponent(DRIVE_API_KEY);
+    const pdf = await pdfjsLib.getDocument({ url: url }).promise;
+    if (tab.closed) { pdf.destroy(); return; }
+    tab.pdf = pdf;
+    tab.total = pdf.numPages;
+    const p1 = await pdf.getPage(1);
+    const vp = p1.getViewport({ scale: 1 });
+    tab.ratio = vp.height / vp.width;
+    if (tab.closed) return;
+    tab.el.innerHTML = "";
+    tab.mode = "pdf";
+    buildPages(tab);
+    tab.ready = true;
+    const saved = positions[tab.id];
+    if (saved && saved.page > 1) {
+      if (readerOpen && tab.id === activeId) goToPage(tab, saved.page);
+      else { tab.pending = saved.page; tab.current = saved.page; }
+    } else {
+      notePage(tab, 1);
+    }
+    refreshToolbar();
+  } catch (e) {
+    if (!tab.closed) useIframe(tab);
+  }
 }
 
-/* ===== ЯЗЫК И СПИСОК ===== */
+function useIframe(tab) {
+  tab.mode = "iframe";
+  tab.ready = true;
+  tab.el.innerHTML = "";
+  const f = document.createElement("iframe");
+  f.allow = "fullscreen";
+  f.title = tab.book.title;
+  f.src = "https://drive.google.com/file/d/" + driveId(tab.book.link) + "/preview";
+  tab.el.appendChild(f);
+  positions[tab.id] = Object.assign({ page: 0, total: 0 }, positions[tab.id], { t: Date.now() });
+  store.set("nml_pos", positions);
+  refreshToolbar();
+}
+
+function buildPages(tab) {
+  const wrap = el("div", "pages");
+  tab.wrap = wrap;
+  tab.pages = [];
+  for (let i = 1; i <= tab.total; i++) {
+    const d = el("div", "pg");
+    d.dataset.n = String(i);
+    wrap.appendChild(d);
+    tab.pages.push({ el: d, rendered: false, busy: false, busyGen: -1 });
+  }
+  tab.el.appendChild(wrap);
+  tab.el.addEventListener("scroll", () => onScroll(tab), { passive: true });
+  layout(tab);
+  observe(tab);
+}
+function layout(tab) {
+  const avail = Math.max(200, Math.min(tab.el.clientWidth - 16, 900));
+  tab.cw = tab.el.clientWidth;
+  tab.w = Math.round(avail * tab.zoom);
+  const h = Math.round(tab.w * tab.ratio);
+  tab.pages.forEach(p => { p.el.style.width = tab.w + "px"; p.el.style.height = h + "px"; });
+}
+function observe(tab) {
+  if (tab.io) tab.io.disconnect();
+  if (!("IntersectionObserver" in window)) {
+    tab.pages.forEach((p, i) => renderPage(tab, i + 1));
+    return;
+  }
+  tab.io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const n = +en.target.dataset.n;
+      if (en.isIntersecting) renderPage(tab, n);
+      else unloadPage(tab, n);
+    });
+  }, { root: tab.el, rootMargin: "1500px 0px" });
+  tab.pages.forEach(p => tab.io.observe(p.el));
+}
+function unloadPage(tab, n) {
+  const p = tab.pages[n - 1];
+  if (p && p.rendered && !p.busy) { p.el.innerHTML = ""; p.rendered = false; }
+}
+async function renderPage(tab, n) {
+  const p = tab.pages[n - 1];
+  if (!p || p.rendered || tab.closed) return;
+  const gen = tab.gen;
+  if (p.busy && p.busyGen === gen) return;
+  p.busy = true;
+  p.busyGen = gen;
+  try {
+    const page = await tab.pdf.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    const cssW = tab.w;
+    const cssH = cssW * base.height / base.width;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = page.getViewport({ scale: (cssW / base.width) * dpr });
+    const cv = document.createElement("canvas");
+    cv.width = Math.floor(vp.width);
+    cv.height = Math.floor(vp.height);
+    cv.style.width = cssW + "px";
+    cv.style.height = cssH + "px";
+    await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+    if (tab.closed || gen !== tab.gen) return;
+    p.el.innerHTML = "";
+    p.el.appendChild(cv);
+    p.el.style.height = cssH + "px";
+    p.rendered = true;
+  } catch (e) {
+  } finally {
+    if (p.busyGen === gen) p.busy = false;
+  }
+}
+function relayout(tab) {
+  tab.gen++;
+  layout(tab);
+  tab.pages.forEach(p => { p.el.innerHTML = ""; p.rendered = false; p.busy = false; });
+  observe(tab);
+}
+function checkSize(tab) {
+  const w = tab.el.clientWidth;
+  if (tab.mode === "pdf" && tab.ready && w && Math.abs(w - tab.cw) > 2) {
+    const cur = tab.current;
+    relayout(tab);
+    goToPage(tab, cur);
+  }
+}
+function pageAtTop(tab) {
+  const y = tab.el.scrollTop + tab.el.clientHeight * 0.35;
+  let lo = 0, hi = tab.pages.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (tab.pages[mid].el.offsetTop <= y) lo = mid; else hi = mid - 1;
+  }
+  return lo + 1;
+}
+function onScroll(tab) {
+  if (tab.raf) return;
+  tab.raf = requestAnimationFrame(() => {
+    tab.raf = 0;
+    if (tab.closed || !tab.pages.length) return;
+    const n = pageAtTop(tab);
+    if (n !== tab.current) notePage(tab, n);
+  });
+}
+function notePage(tab, n) {
+  tab.current = n;
+  if (tab.id === activeId) updatePageUI(tab);
+  clearTimeout(tab.saveTimer);
+  tab.saveTimer = setTimeout(() => { if (!tab.closed) savePos(tab.book, tab.current, tab.total); }, 500);
+}
+function goToPage(tab, n) {
+  if (tab.mode !== "pdf" || !tab.ready || !tab.pages.length) return;
+  n = Math.max(1, Math.min(tab.total, Math.round(n) || 1));
+  tab.el.scrollTop = tab.pages[n - 1].el.offsetTop - 6;
+  notePage(tab, n);
+}
+function setZoom(tab, delta) {
+  const nz = Math.max(0.6, Math.min(2.5, +(tab.zoom + delta).toFixed(2)));
+  if (nz === tab.zoom) return;
+  const cur = tab.current;
+  tab.zoom = nz;
+  relayout(tab);
+  goToPage(tab, cur);
+}
+
+function updatePageUI(tab) {
+  $("pgin").value = tab.current;
+  $("pgin").max = tab.total;
+  $("pgtot").textContent = "/ " + tab.total;
+  const on = (bookmarks[tab.id] || []).indexOf(tab.current) >= 0;
+  $("bmadd").textContent = on ? "★" : "☆";
+  $("bmadd").classList.toggle("on", on);
+}
+function refreshToolbar() {
+  const tab = activeTab();
+  const smart = !!(tab && tab.mode === "pdf" && tab.ready);
+  $("reader").classList.toggle("noctl", !smart);
+  if (smart) updatePageUI(tab);
+  $("inv").classList.toggle("on", invert);
+  if (!$("bmpanel").hidden) renderBm();
+}
+
+/* Вкладки */
+function renderTabs() {
+  const bar = $("tabs");
+  bar.innerHTML = "";
+  tabs.forEach(tab => {
+    const c = el("div", "tab" + (tab.id === activeId ? " active" : ""));
+    c.setAttribute("role", "button");
+    c.tabIndex = 0;
+    c.appendChild(el("span", "tt", tab.book.title));
+    const x = el("button", "x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", T[lang].close);
+    x.onclick = e => { e.stopPropagation(); closeTab(tab.id); };
+    c.onclick = () => activateTab(tab.id);
+    c.onkeydown = e => { if (e.key === "Enter") activateTab(tab.id); };
+    c.appendChild(x);
+    bar.appendChild(c);
+  });
+}
+function closeTab(id, silent) {
+  const i = tabs.findIndex(t => t.id === id);
+  if (i < 0) return;
+  const tab = tabs[i];
+  tab.closed = true;
+  if (tab.io) tab.io.disconnect();
+  clearTimeout(tab.saveTimer);
+  if (tab.mode === "pdf" && tab.ready) savePos(tab.book, tab.current, tab.total);
+  if (tab.pdf) { try { tab.pdf.destroy(); } catch (e) {} }
+  tab.el.remove();
+  tabs.splice(i, 1);
+  if (silent) return;
+  if (!tabs.length) {
+    activeId = null;
+    if (readerOpen) {
+      if (history.state && history.state.reader) history.back(); else hideReader();
+    } else render();
+    return;
+  }
+  if (activeId === id) activateTab(tabs[Math.min(i, tabs.length - 1)].id);
+  else renderTabs();
+}
+
+/* Закладки */
+function toggleBm() {
+  const tab = activeTab();
+  if (!tab || tab.mode !== "pdf" || !tab.ready) return;
+  const list = bookmarks[tab.id] || [];
+  const i = list.indexOf(tab.current);
+  if (i >= 0) list.splice(i, 1);
+  else { list.push(tab.current); list.sort((a, b) => a - b); }
+  bookmarks[tab.id] = list;
+  store.set("nml_bm", bookmarks);
+  updatePageUI(tab);
+  if (!$("bmpanel").hidden) renderBm();
+}
+function renderBm() {
+  const tab = activeTab();
+  const t = T[lang];
+  const box = $("bmpanel");
+  box.innerHTML = "";
+  box.appendChild(el("div", "bmh", t.bookmarks));
+  const list = tab ? (bookmarks[tab.id] || []) : [];
+  if (!list.length) { box.appendChild(el("div", "bme", t.noBookmarks)); return; }
+  list.forEach(n => {
+    const row = el("div", "bmr");
+    const go = el("button", "bmg", t.pageWord + " " + n);
+    go.type = "button";
+    go.onclick = () => { goToPage(tab, n); box.hidden = true; };
+    const del = el("button", "bmx", "✕");
+    del.type = "button";
+    del.setAttribute("aria-label", t.close);
+    del.onclick = () => {
+      bookmarks[tab.id] = (bookmarks[tab.id] || []).filter(x => x !== n);
+      store.set("nml_bm", bookmarks);
+      updatePageUI(tab);
+      renderBm();
+    };
+    row.appendChild(go);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+/* Кнопки читалки */
+$("rback").onclick = () => {
+  if (history.state && history.state.reader) history.back(); else hideReader();
+};
+$("pprev").onclick = () => { const t = activeTab(); if (t) goToPage(t, t.current - 1); };
+$("pnext").onclick = () => { const t = activeTab(); if (t) goToPage(t, t.current + 1); };
+$("pgin").onchange = () => { const t = activeTab(); if (t) goToPage(t, +$("pgin").value); };
+$("pgin").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+$("bmadd").onclick = toggleBm;
+$("bmlist").onclick = () => {
+  const p = $("bmpanel");
+  p.hidden = !p.hidden;
+  if (!p.hidden) renderBm();
+};
+$("zin").onclick = () => { const t = activeTab(); if (t) setZoom(t, 0.15); };
+$("zout").onclick = () => { const t = activeTab(); if (t) setZoom(t, -0.15); };
+$("inv").onclick = () => {
+  invert = !invert;
+  store.set("nml_inv", invert);
+  tabs.forEach(t => t.el.classList.toggle("inv", invert));
+  refreshToolbar();
+};
+$("rdl").onclick = () => { const t = activeTab(); if (t) window.open(t.book.link, "_blank"); };
+
+window.addEventListener("popstate", e => {
+  const s = e.state || {};
+  currentSubject = s.subject || null;
+  if (readerOpen && !s.reader) hideReader();
+  else if (!readerOpen && s.reader && tabs.length) showReader();
+  else render();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeMenu();
+    if (!$("bmpanel").hidden) $("bmpanel").hidden = true;
+  }
+});
+let resizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { const t = activeTab(); if (t && readerOpen) checkSize(t); }, 250);
+});
+
+/* ===== ЯЗЫК ===== */
 function setLang(l) {
   lang = l;
   localStorage.setItem("lang", l);
@@ -373,66 +1017,27 @@ function setLang(l) {
   $("search").placeholder = t.search;
   $("search").setAttribute("aria-label", t.search);
   $("footer").textContent = t.footer;
-  $("rback").textContent = t.back;
-  $("rdl").textContent = t.download;
-  $("rload").textContent = t.loading;
-  $("themes").setAttribute("aria-label", t.theme);
+  $("theme-lbl").textContent = t.theme;
+  $("theme-btn").setAttribute("aria-label", t.themeAria);
   $("bgsel").setAttribute("aria-label", t.bg);
-
-  const subj = $("subject");
-  const keepS = subj.value;
-  subj.innerHTML = '<option value="">' + t.allSubjects + "</option>" +
-    SUBJECTS.map(s => '<option value="' + s + '">' + s + "</option>").join("");
-  subj.value = keepS;
-
+  $("rback").textContent = t.back;
+  [["pprev", t.prev], ["pnext", t.next], ["bmadd", t.bmAdd], ["bmlist", t.bmShow], ["zout", t.zoomOut],
+   ["zin", t.zoomIn], ["inv", t.night], ["rdl", t.download]].forEach(x => {
+    $(x[0]).setAttribute("aria-label", x[1]);
+    $(x[0]).title = x[1];
+  });
   const bl = $("booklang");
   const keepL = bl.value;
   bl.innerHTML = '<option value="">' + t.allLangs + "</option>" +
     Object.keys(LANG_NAMES).map(k => '<option value="' + k + '">' + LANG_NAMES[k] + "</option>").join("");
   bl.value = keepL;
-  showResume();
+  if (!$("bmpanel").hidden) renderBm();
   render();
-}
-
-function render() {
-  const t = T[lang];
-  const q = $("search").value.trim().toLowerCase();
-  const s = $("subject").value;
-  const bl = $("booklang").value;
-  const list = BOOKS.filter(b =>
-    (!q || b.title.toLowerCase().includes(q)) &&
-    (!s || b.subject === s) &&
-    (!bl || b.lang === bl)
-  );
-  $("count").textContent = t.found + list.length;
-  $("grid").innerHTML = list.map(b =>
-    '<div class="card"><div class="card-head"><div class="cover" aria-hidden="true"></div><h3></h3></div>' +
-    '<div class="tags"><span class="tag"></span><span class="tag"></span></div>' +
-    '<button class="read"></button><a class="dl" target="_blank" rel="noopener"></a></div>'
-  ).join("");
-  const cards = $("grid").children;
-  list.forEach((b, i) => {
-    const c = cards[i];
-    c.querySelector("h3").textContent = b.title;
-    c.querySelector(".cover").textContent = (b.subject || "?").charAt(0).toUpperCase();
-    const tags = c.querySelectorAll(".tag");
-    tags[0].textContent = b.subject;
-    tags[1].textContent = LANG_NAMES[b.lang] || b.lang;
-    const r = c.querySelector(".read");
-    r.textContent = t.read;
-    r.onclick = () => openReader(b);
-    const a = c.querySelector(".dl");
-    a.href = b.link;
-    a.textContent = t.download;
-  });
-  $("empty").style.display = list.length ? "none" : "block";
-  $("empty").textContent = t.empty;
 }
 
 $("btn-kz").onclick = () => setLang("kz");
 $("btn-ru").onclick = () => setLang("ru");
 $("search").oninput = render;
-$("subject").onchange = render;
 $("booklang").onchange = render;
 
 initBackgrounds();
