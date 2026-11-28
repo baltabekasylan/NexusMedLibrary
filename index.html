@@ -3,10 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NexusMedLibrary</title>
+<title>NexusMedLibrary | Медициналық кітапхана / Медицинская библиотека для студентов</title>
+<meta name="description" content="Бесплатная медицинская библиотека для студентов: учебники и материалы по анатомии и другим предметам. Студенттерге арналған тегін медициналық кітапхана.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://nexusmedlibrary.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NexusMedLibrary">
+<meta property="og:title" content="NexusMedLibrary | Медицинская библиотека для студентов">
+<meta property="og:description" content="Бесплатные учебники и материалы для студентов-медиков. Студенттерге арналған тегін медициналық кітапхана.">
+<meta property="og:url" content="https://nexusmedlibrary.vercel.app/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="kk_KZ">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NexusMedLibrary | Медицинская библиотека для студентов">
+<meta name="twitter:description" content="Бесплатные учебники и материалы для студентов-медиков.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "NexusMedLibrary",
+  "url": "https://nexusmedlibrary.vercel.app/",
+  "description": "Бесплатная медицинская библиотека для студентов. Студенттерге арналған тегін медициналық кітапхана.",
+  "inLanguage": ["ru", "kk"]
+}
+</script>
 <style>
   :root { --bg:#f4f7fb; --card:#ffffff; --main:#0d6efd; --text:#1b2430; --muted:#6b7785; }
-  * { box-sizing:border-box; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
   header { background:var(--main); color:#fff; padding:28px 16px; text-align:center; position:relative; }
   header h1 { margin:0 0 6px; font-size:28px; }
@@ -22,9 +45,22 @@
   .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); display:flex; flex-direction:column; gap:8px; }
   .card h3 { margin:0; font-size:17px; }
   .tag { display:inline-block; font-size:12px; background:#e7f0ff; color:var(--main); padding:3px 8px; border-radius:20px; margin-right:6px; }
-  .card a { margin-top:auto; text-align:center; background:var(--main); color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; }
+  .card .read { margin-top:auto; background:var(--main); color:#fff; border:0; padding:12px; border-radius:8px; font-size:16px; font-weight:600; cursor:pointer; }
+  .card .dl { text-align:center; color:var(--muted); font-size:13px; text-decoration:none; padding:4px; }
+  .resume { display:none; background:#fff; border-left:4px solid var(--main); border-radius:10px; padding:12px 14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); align-items:center; justify-content:space-between; gap:10px; }
+  .resume span { font-size:14px; }
+  .resume button { background:var(--main); color:#fff; border:0; padding:8px 14px; border-radius:8px; font-weight:600; cursor:pointer; white-space:nowrap; }
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
+
+  #reader { position:fixed; inset:0; z-index:100; background:#202124; display:none; flex-direction:column; height:100vh; height:100dvh; }
+  #reader.open { display:flex; }
+  .rbar { display:flex; align-items:center; gap:10px; background:#2b2d31; color:#fff; padding:0 8px; height:52px; flex:0 0 52px; }
+  .rbar button { background:transparent; color:#fff; border:0; font-size:15px; padding:10px 12px; cursor:pointer; border-radius:8px; }
+  .rbar button:active { background:rgba(255,255,255,.12); }
+  .rbar .rtitle { flex:1; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #rframe { flex:1; width:100%; border:0; background:#202124; }
+  .rload { position:absolute; top:52px; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#aaa; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -38,6 +74,7 @@
 </header>
 
 <main>
+  <div id="resume" class="resume"><span id="resume-text"></span><button id="resume-btn"></button></div>
   <div class="tools">
     <input id="search" type="search">
     <select id="subject"></select>
@@ -49,6 +86,16 @@
 </main>
 <footer id="footer"></footer>
 
+<div id="reader">
+  <div class="rbar">
+    <button id="rback"></button>
+    <div class="rtitle" id="rtitle"></div>
+    <button id="rdl"></button>
+  </div>
+  <div class="rload" id="rload"></div>
+  <iframe id="rframe" allow="fullscreen" title="reader"></iframe>
+</div>
+
 <script src="books.js"></script>
 <script>
 const T = {
@@ -57,9 +104,14 @@ const T = {
     search: "Поиск по названию...",
     allSubjects: "Все предметы",
     allLangs: "Все языки",
+    read: "Читать",
     download: "Скачать",
+    back: "← Назад",
+    loading: "Загрузка книги...",
     found: "Найдено книг: ",
     empty: "Ничего не найдено",
+    resume: "Вы читали: ",
+    resumeBtn: "Продолжить",
     footer: "Сайт для студентов, бесплатно"
   },
   kz: {
@@ -67,16 +119,70 @@ const T = {
     search: "Атауы бойынша іздеу...",
     allSubjects: "Барлық пәндер",
     allLangs: "Барлық тілдер",
+    read: "Оқу",
     download: "Жүктеу",
+    back: "← Артқа",
+    loading: "Кітап жүктелуде...",
     found: "Табылған кітаптар: ",
     empty: "Ештеңе табылмады",
+    resume: "Сіз оқыдыңыз: ",
+    resumeBtn: "Жалғастыру",
     footer: "Студенттерге арналған тегін сайт"
   }
 };
 const LANG_NAMES = { kz: "Қазақша", ru: "Русский", en: "English" };
 let lang = localStorage.getItem("lang") || "ru";
+let current = null;
 
 const $ = id => document.getElementById(id);
+
+function driveId(link) {
+  const m = link.match(/[?&]id=([\w-]+)/) || link.match(/\/d\/([\w-]+)/);
+  return m ? m[1] : null;
+}
+
+function openReader(b, fromPop) {
+  const id = driveId(b.link);
+  if (!id) { window.open(b.link, "_blank"); return; }
+  current = b;
+  try { localStorage.setItem("last", b.title); } catch (e) {}
+  $("rtitle").textContent = b.title;
+  $("rload").style.display = "flex";
+  $("rframe").onload = () => { $("rload").style.display = "none"; };
+  $("rframe").src = "https://drive.google.com/file/d/" + id + "/preview";
+  $("reader").classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (!fromPop) history.pushState({ reader: true }, "");
+}
+
+function closeReader() {
+  $("reader").classList.remove("open");
+  $("rframe").src = "about:blank";
+  document.body.style.overflow = "";
+  current = null;
+  showResume();
+}
+
+window.addEventListener("popstate", () => {
+  if ($("reader").classList.contains("open")) closeReader();
+});
+$("rback").onclick = () => {
+  if (history.state && history.state.reader) history.back(); else closeReader();
+};
+$("rdl").onclick = () => { if (current) window.open(current.link, "_blank"); };
+
+function showResume() {
+  let last = null;
+  try { last = localStorage.getItem("last"); } catch (e) {}
+  const b = BOOKS.find(x => x.title === last);
+  const box = $("resume");
+  if (!b) { box.style.display = "none"; return; }
+  const t = T[lang];
+  $("resume-text").textContent = t.resume + b.title;
+  $("resume-btn").textContent = t.resumeBtn;
+  $("resume-btn").onclick = () => openReader(b);
+  box.style.display = "flex";
+}
 
 function setLang(l) {
   lang = l;
@@ -88,6 +194,9 @@ function setLang(l) {
   $("subtitle").textContent = t.subtitle;
   $("search").placeholder = t.search;
   $("footer").textContent = t.footer;
+  $("rback").textContent = t.back;
+  $("rdl").textContent = t.download;
+  $("rload").textContent = t.loading;
 
   const subj = $("subject");
   const keepS = subj.value;
@@ -100,6 +209,7 @@ function setLang(l) {
   bl.innerHTML = '<option value="">' + t.allLangs + "</option>" +
     Object.keys(LANG_NAMES).map(k => '<option value="' + k + '">' + LANG_NAMES[k] + "</option>").join("");
   bl.value = keepL;
+  showResume();
   render();
 }
 
@@ -116,7 +226,7 @@ function render() {
   $("count").textContent = t.found + list.length;
   $("grid").innerHTML = list.map(b =>
     '<div class="card"><h3></h3><div><span class="tag"></span><span class="tag"></span></div>' +
-    '<a target="_blank" rel="noopener" download></a></div>'
+    '<button class="read"></button><a class="dl" target="_blank" rel="noopener"></a></div>'
   ).join("");
   const cards = $("grid").children;
   list.forEach((b, i) => {
@@ -125,7 +235,10 @@ function render() {
     const tags = c.querySelectorAll(".tag");
     tags[0].textContent = b.subject;
     tags[1].textContent = LANG_NAMES[b.lang] || b.lang;
-    const a = c.querySelector("a");
+    const r = c.querySelector(".read");
+    r.textContent = t.read;
+    r.onclick = () => openReader(b);
+    const a = c.querySelector(".dl");
     a.href = b.link;
     a.textContent = t.download;
   });
