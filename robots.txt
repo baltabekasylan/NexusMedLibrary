@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nexusmedlibrary.vercel.app/sitemap.xml
