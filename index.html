@@ -27,47 +27,147 @@
   "inLanguage": ["ru", "kk"]
 }
 </script>
+<script>
+/* Ставим сохранённую тему сразу, чтобы не было мигания при загрузке */
+(function () {
+  var t = "light";
+  try {
+    t = localStorage.getItem("theme");
+    if (t !== "light" && t !== "dark" && t !== "glass") {
+      t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+  } catch (e) { t = "light"; }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 <style>
-  :root { --bg:#f4f7fb; --card:#ffffff; --main:#0d6efd; --text:#1b2430; --muted:#6b7785; }
+  /* ===== ТЕМЫ: все цвета берутся отсюда ===== */
+  :root, :root[data-theme="light"] {
+    --bg:#f5f8fc; --surface:#ffffff; --surface2:#eef4fb; --text:#14202e; --muted:#566678;
+    --accent:#0b63d6; --accent-text:#ffffff; --border:#dbe4ef;
+    --shadow:0 2px 10px rgba(20,60,120,.08); --shadow-hover:0 8px 22px rgba(20,60,120,.16);
+    --header-bg:linear-gradient(135deg,#0b63d6,#2d8cea); --header-text:#ffffff;
+    --hdr-btn:rgba(255,255,255,.18); --hdr-active-bg:#ffffff; --hdr-active-text:#0b4fae;
+    --tag-bg:#e4efff; --tag-text:#0b4fae; --input-bg:#ffffff; --option-bg:#ffffff; --focus:#0b63d6;
+    --blur:none;
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e1726; --surface:#17233a; --surface2:#1d2c47; --text:#e8eef7; --muted:#9fb2ca;
+    --accent:#4aa8ff; --accent-text:#06192e; --border:#2a3b59;
+    --shadow:0 2px 10px rgba(0,0,0,.35); --shadow-hover:0 8px 22px rgba(0,0,0,.5);
+    --header-bg:linear-gradient(135deg,#102244,#18376a); --header-text:#f1f6ff;
+    --hdr-btn:rgba(255,255,255,.12); --hdr-active-bg:#4aa8ff; --hdr-active-text:#06192e;
+    --tag-bg:#1e3a63; --tag-text:#9bd2ff; --input-bg:#111d33; --option-bg:#17233a; --focus:#8fd0ff;
+    --blur:none;
+  }
+  :root[data-theme="glass"] {
+    --bg:#0a1a33; --surface:rgba(14,28,52,.52); --surface2:rgba(255,255,255,.10); --text:#f4f8ff; --muted:#c6d6ea;
+    --accent:#6cbcff; --accent-text:#04192e; --border:rgba(255,255,255,.24);
+    --shadow:0 6px 24px rgba(0,0,0,.28); --shadow-hover:0 10px 30px rgba(0,0,0,.4);
+    --header-bg:rgba(14,28,52,.42); --header-text:#ffffff;
+    --hdr-btn:rgba(255,255,255,.16); --hdr-active-bg:rgba(255,255,255,.92); --hdr-active-text:#0a1a33;
+    --tag-bg:rgba(108,188,255,.24); --tag-text:#e0f0ff; --input-bg:rgba(255,255,255,.12); --option-bg:#12233f; --focus:#9fd8ff;
+    --blur:blur(16px) saturate(140%);
+  }
+
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
-  header { background:var(--main); color:#fff; padding:28px 16px; text-align:center; position:relative; }
-  header h1 { margin:0 0 6px; font-size:28px; }
-  header p { margin:0; opacity:.9; }
-  .langs { position:absolute; top:12px; right:12px; }
-  .langs button { background:rgba(255,255,255,.2); color:#fff; border:0; padding:6px 12px; border-radius:6px; cursor:pointer; margin-left:4px; }
-  .langs button.active { background:#fff; color:var(--main); font-weight:600; }
-  main { max-width:960px; margin:0 auto; padding:20px 16px 60px; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* Фон для Glass: отдельный слой, плавно появляется */
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:var(--glass-bg, none) center / cover no-repeat; opacity:0; transition:opacity .45s ease; pointer-events:none; }
+  :root[data-theme="glass"] body::before { opacity:1; }
+
+  /* Плавный переход между темами */
+  body, header, .card, .tools input, .tools select, .tag, .resume, .hbtn, .read, .cover, .resume button, .dl {
+    transition:background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  header button:focus-visible, header select:focus-visible { outline-color:#ffffff; }
+
+  header { background:var(--header-bg); color:var(--header-text); padding:14px 16px 26px; text-align:center;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-bottom:1px solid transparent; }
+  :root[data-theme="glass"] header { border-bottom-color:var(--border); }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:960px; margin:0 auto 18px; flex-wrap:wrap; }
+  .themes, .langs { display:flex; gap:6px; align-items:center; }
+  .hbtn { background:var(--hdr-btn); color:var(--header-text); border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:38px; }
+  .hbtn[aria-pressed="true"], .hbtn.active { background:var(--hdr-active-bg); color:var(--hdr-active-text); font-weight:600; }
+  select.hbtn { max-width:130px; }
+  select.hbtn option { background:var(--option-bg); color:var(--text); }
+  header h1 { margin:0 0 6px; font-size:30px; letter-spacing:.3px; }
+  header p { margin:0; opacity:.92; }
+
+  main { max-width:960px; margin:0 auto; padding:22px 16px 60px; }
   .tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
-  .tools input, .tools select { padding:12px; border:1px solid #d5dce6; border-radius:8px; font-size:16px; background:#fff; }
+  .tools input, .tools select { padding:12px 14px; border:1px solid var(--border); border-radius:12px; font-size:16px; background:var(--input-bg); color:var(--text);
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+  .tools input::placeholder { color:var(--muted); }
+  .tools select option { background:var(--option-bg); color:var(--text); }
   .tools input { flex:1; min-width:200px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
-  .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); display:flex; flex-direction:column; gap:8px; }
-  .card h3 { margin:0; font-size:17px; }
-  .tag { display:inline-block; font-size:12px; background:#e7f0ff; color:var(--main); padding:3px 8px; border-radius:20px; margin-right:6px; }
-  .card .read { margin-top:auto; background:var(--main); color:#fff; border:0; padding:12px; border-radius:8px; font-size:16px; font-weight:600; cursor:pointer; }
+  #count { color:var(--muted); margin-bottom:12px; font-size:14px; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); transition:background-color .3s ease, border-color .3s ease, box-shadow .25s ease, transform .25s ease; }
+  .card:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+  .card-head { display:flex; gap:12px; align-items:flex-start; }
+  .cover { flex:0 0 46px; height:46px; border-radius:12px; background:var(--accent); color:var(--accent-text); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; }
+  .card h3 { margin:0; font-size:17px; line-height:1.3; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { display:inline-block; font-size:12px; background:var(--tag-bg); color:var(--tag-text); padding:4px 10px; border-radius:20px; }
+  .card .read { margin-top:auto; background:var(--accent); color:var(--accent-text); border:0; padding:13px; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; }
+  .card .read:active { transform:scale(.98); }
   .card .dl { text-align:center; color:var(--muted); font-size:13px; text-decoration:none; padding:4px; }
-  .resume { display:none; background:#fff; border-left:4px solid var(--main); border-radius:10px; padding:12px 14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); align-items:center; justify-content:space-between; gap:10px; }
+  .card .dl:hover { text-decoration:underline; }
+
+  .resume { display:none; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:14px; padding:12px 14px; margin-bottom:14px; box-shadow:var(--shadow); align-items:center; justify-content:space-between; gap:10px;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
   .resume span { font-size:14px; }
-  .resume button { background:var(--main); color:#fff; border:0; padding:8px 14px; border-radius:8px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .resume button { background:var(--accent); color:var(--accent-text); border:0; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; white-space:nowrap; }
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
+  :root[data-theme="glass"] footer { color:#e3edf9; text-shadow:0 1px 3px rgba(0,0,0,.5); }
 
+  /* Читалка (всегда тёмная, чтобы глаза не уставали) */
   #reader { position:fixed; inset:0; z-index:100; background:#202124; display:none; flex-direction:column; height:100vh; height:100dvh; }
   #reader.open { display:flex; }
   .rbar { display:flex; align-items:center; gap:10px; background:#2b2d31; color:#fff; padding:0 8px; height:52px; flex:0 0 52px; }
   .rbar button { background:transparent; color:#fff; border:0; font-size:15px; padding:10px 12px; cursor:pointer; border-radius:8px; }
   .rbar button:active { background:rgba(255,255,255,.12); }
+  .rbar button:focus-visible { outline:3px solid #8fd0ff; }
   .rbar .rtitle { flex:1; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #rframe { flex:1; width:100%; border:0; background:#202124; }
   .rload { position:absolute; top:52px; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#aaa; pointer-events:none; }
+
+  /* Если браузер не умеет размытие, делаем карточки плотнее */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    :root[data-theme="glass"] { --surface:rgba(14,28,52,.82); --header-bg:rgba(14,28,52,.85); --input-bg:rgba(20,36,64,.9); }
+  }
+
+  @media (max-width:520px) {
+    .hbtn .lbl { display:none; }
+    .hbtn { padding:8px 11px; }
+    header h1 { font-size:26px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    * { transition:none !important; animation:none !important; }
+    .card:hover { transform:none; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <div class="langs">
-    <button id="btn-kz">ҚАЗ</button>
-    <button id="btn-ru" class="active">РУС</button>
+  <div class="topbar">
+    <div class="themes" role="group" id="themes">
+      <button class="hbtn" data-theme-btn="light" aria-pressed="false" title="Light"><span aria-hidden="true">☀️</span><span class="lbl">Light</span></button>
+      <button class="hbtn" data-theme-btn="dark" aria-pressed="false" title="Dark"><span aria-hidden="true">🌙</span><span class="lbl">Dark</span></button>
+      <button class="hbtn" data-theme-btn="glass" aria-pressed="false" title="Glass"><span aria-hidden="true">🪟</span><span class="lbl">Glass</span></button>
+      <select id="bgsel" class="hbtn" hidden></select>
+    </div>
+    <div class="langs">
+      <button class="hbtn" id="btn-kz">ҚАЗ</button>
+      <button class="hbtn active" id="btn-ru">РУС</button>
+    </div>
   </div>
   <h1>NexusMedLibrary</h1>
   <p id="subtitle"></p>
@@ -80,7 +180,7 @@
     <select id="subject"></select>
     <select id="booklang"></select>
   </div>
-  <div id="count" style="color:var(--muted);margin-bottom:10px;"></div>
+  <div id="count"></div>
   <div id="grid" class="grid"></div>
   <div id="empty" class="empty" style="display:none;"></div>
 </main>
@@ -98,6 +198,37 @@
 
 <script src="books.js"></script>
 <script>
+/* ===== ФОНЫ ДЛЯ ТЕМЫ GLASS =====
+   Чтобы добавить новый фон: загрузи картинку в репозиторий (например, bg-spring.jpg)
+   и добавь одну строку: spring: { label: "Весна", url: "bg-spring.jpg" }
+   После этого в шапке в теме Glass появится выбор фона. */
+const BACKGROUNDS = {
+  winter: {
+    label: "Зима",
+    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>
+<defs>
+<linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#081628'/><stop offset='.55' stop-color='#25497d'/><stop offset='1' stop-color='#a9cbe8'/></linearGradient>
+<radialGradient id='m'><stop offset='0' stop-color='#f4f9ff' stop-opacity='.95'/><stop offset='.35' stop-color='#cfe4ff' stop-opacity='.35'/><stop offset='1' stop-color='#cfe4ff' stop-opacity='0'/></radialGradient>
+<radialGradient id='w'><stop offset='0' stop-color='#ffd991' stop-opacity='.85'/><stop offset='1' stop-color='#ffd991' stop-opacity='0'/></radialGradient>
+<g id='p'><path d='M0 -120 L40 -50 H18 L55 20 H20 L70 100 H-70 L-20 20 H-55 L-18 -50 H-40Z' fill='#12304d'/><rect x='-8' y='100' width='16' height='22' fill='#0d2238'/></g>
+</defs>
+<rect width='1600' height='900' fill='url(#s)'/>
+<circle cx='1260' cy='190' r='170' fill='url(#m)'/>
+<circle cx='1260' cy='190' r='46' fill='#f4f9ff'/>
+<g fill='#fff' opacity='.7'><circle cx='140' cy='90' r='2'/><circle cx='330' cy='160' r='1.6'/><circle cx='520' cy='60' r='2.2'/><circle cx='760' cy='130' r='1.6'/><circle cx='930' cy='70' r='2'/><circle cx='1080' cy='210' r='1.6'/><circle cx='1480' cy='110' r='2'/><circle cx='80' cy='260' r='1.5'/><circle cx='620' cy='260' r='1.5'/></g>
+<path d='M0 640 Q300 540 620 610 T1240 590 T1600 620 V900 H0Z' fill='#c9def2' opacity='.55'/>
+<path d='M0 720 Q380 640 760 705 T1600 690 V900 H0Z' fill='#e6f1fb'/>
+<use href='#p' transform='translate(90 720) scale(1.3)'/>
+<use href='#p' transform='translate(230 748)'/>
+<use href='#p' transform='translate(1450 715) scale(1.4)'/>
+<use href='#p' transform='translate(1340 752)'/>
+<use href='#p' transform='translate(1540 770) scale(.9)'/>
+<circle cx='430' cy='800' r='40' fill='url(#w)'/><circle cx='700' cy='835' r='28' fill='url(#w)'/><circle cx='990' cy='812' r='34' fill='url(#w)'/><circle cx='1160' cy='780' r='26' fill='url(#w)'/>
+<g fill='#fff' opacity='.65'><circle cx='60' cy='180' r='3'/><circle cx='210' cy='320' r='2.5'/><circle cx='390' cy='240' r='3.5'/><circle cx='560' cy='380' r='2.5'/><circle cx='700' cy='300' r='3'/><circle cx='850' cy='420' r='3.5'/><circle cx='990' cy='330' r='2.5'/><circle cx='1130' cy='450' r='3'/><circle cx='1290' cy='360' r='3.5'/><circle cx='1420' cy='470' r='2.5'/><circle cx='1550' cy='340' r='3'/><circle cx='150' cy='520' r='3'/><circle cx='320' cy='600' r='2.5'/><circle cx='480' cy='520' r='3.5'/><circle cx='640' cy='560' r='2.5'/><circle cx='800' cy='540' r='3'/><circle cx='1000' cy='600' r='3.5'/><circle cx='1200' cy='560' r='2.5'/><circle cx='1380' cy='600' r='3'/><circle cx='1500' cy='540' r='2.5'/></g>
+</svg>`
+  }
+};
+
 const T = {
   ru: {
     subtitle: "Бесплатная медицинская библиотека для студентов",
@@ -112,6 +243,8 @@ const T = {
     empty: "Ничего не найдено",
     resume: "Вы читали: ",
     resumeBtn: "Продолжить",
+    theme: "Тема оформления",
+    bg: "Фон",
     footer: "Сайт для студентов, бесплатно"
   },
   kz: {
@@ -127,6 +260,8 @@ const T = {
     empty: "Ештеңе табылмады",
     resume: "Сіз оқыдыңыз: ",
     resumeBtn: "Жалғастыру",
+    theme: "Безендіру тақырыбы",
+    bg: "Фон",
     footer: "Студенттерге арналған тегін сайт"
   }
 };
@@ -136,6 +271,48 @@ let current = null;
 
 const $ = id => document.getElementById(id);
 
+/* ===== ТЕМЫ ===== */
+function setTheme(name) {
+  if (name !== "light" && name !== "dark" && name !== "glass") name = "light";
+  document.documentElement.setAttribute("data-theme", name);
+  try { localStorage.setItem("theme", name); } catch (e) {}
+  document.querySelectorAll("[data-theme-btn]").forEach(b => {
+    b.setAttribute("aria-pressed", b.getAttribute("data-theme-btn") === name ? "true" : "false");
+  });
+  updateBgPicker();
+}
+
+function bgValue(bg) {
+  if (bg.url) return 'url("' + bg.url + '")';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(bg.svg) + '")';
+}
+
+function setBg(key) {
+  if (!BACKGROUNDS[key]) key = Object.keys(BACKGROUNDS)[0];
+  document.documentElement.style.setProperty("--glass-bg", bgValue(BACKGROUNDS[key]));
+  try { localStorage.setItem("bg", key); } catch (e) {}
+  $("bgsel").value = key;
+}
+
+function initBackgrounds() {
+  const sel = $("bgsel");
+  sel.innerHTML = Object.keys(BACKGROUNDS).map(k => '<option value="' + k + '">' + BACKGROUNDS[k].label + "</option>").join("");
+  let saved = null;
+  try { saved = localStorage.getItem("bg"); } catch (e) {}
+  setBg(saved);
+  sel.onchange = () => setBg(sel.value);
+}
+
+function updateBgPicker() {
+  const show = document.documentElement.getAttribute("data-theme") === "glass" && Object.keys(BACKGROUNDS).length > 1;
+  $("bgsel").hidden = !show;
+}
+
+document.querySelectorAll("[data-theme-btn]").forEach(b => {
+  b.onclick = () => setTheme(b.getAttribute("data-theme-btn"));
+});
+
+/* ===== ЧИТАЛКА ===== */
 function driveId(link) {
   const m = link.match(/[?&]id=([\w-]+)/) || link.match(/\/d\/([\w-]+)/);
   return m ? m[1] : null;
@@ -184,6 +361,7 @@ function showResume() {
   box.style.display = "flex";
 }
 
+/* ===== ЯЗЫК И СПИСОК ===== */
 function setLang(l) {
   lang = l;
   localStorage.setItem("lang", l);
@@ -193,10 +371,13 @@ function setLang(l) {
   const t = T[l];
   $("subtitle").textContent = t.subtitle;
   $("search").placeholder = t.search;
+  $("search").setAttribute("aria-label", t.search);
   $("footer").textContent = t.footer;
   $("rback").textContent = t.back;
   $("rdl").textContent = t.download;
   $("rload").textContent = t.loading;
+  $("themes").setAttribute("aria-label", t.theme);
+  $("bgsel").setAttribute("aria-label", t.bg);
 
   const subj = $("subject");
   const keepS = subj.value;
@@ -225,13 +406,15 @@ function render() {
   );
   $("count").textContent = t.found + list.length;
   $("grid").innerHTML = list.map(b =>
-    '<div class="card"><h3></h3><div><span class="tag"></span><span class="tag"></span></div>' +
+    '<div class="card"><div class="card-head"><div class="cover" aria-hidden="true"></div><h3></h3></div>' +
+    '<div class="tags"><span class="tag"></span><span class="tag"></span></div>' +
     '<button class="read"></button><a class="dl" target="_blank" rel="noopener"></a></div>'
   ).join("");
   const cards = $("grid").children;
   list.forEach((b, i) => {
     const c = cards[i];
     c.querySelector("h3").textContent = b.title;
+    c.querySelector(".cover").textContent = (b.subject || "?").charAt(0).toUpperCase();
     const tags = c.querySelectorAll(".tag");
     tags[0].textContent = b.subject;
     tags[1].textContent = LANG_NAMES[b.lang] || b.lang;
@@ -251,6 +434,9 @@ $("btn-ru").onclick = () => setLang("ru");
 $("search").oninput = render;
 $("subject").onchange = render;
 $("booklang").onchange = render;
+
+initBackgrounds();
+setTheme(document.documentElement.getAttribute("data-theme"));
 setLang(lang);
 </script>
 </body>
