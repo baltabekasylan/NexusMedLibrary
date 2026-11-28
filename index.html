@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexusMedLibrary</title>
+<style>
+  :root { --bg:#f4f7fb; --card:#ffffff; --main:#0d6efd; --text:#1b2430; --muted:#6b7785; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--main); color:#fff; padding:28px 16px; text-align:center; position:relative; }
+  header h1 { margin:0 0 6px; font-size:28px; }
+  header p { margin:0; opacity:.9; }
+  .langs { position:absolute; top:12px; right:12px; }
+  .langs button { background:rgba(255,255,255,.2); color:#fff; border:0; padding:6px 12px; border-radius:6px; cursor:pointer; margin-left:4px; }
+  .langs button.active { background:#fff; color:var(--main); font-weight:600; }
+  main { max-width:960px; margin:0 auto; padding:20px 16px 60px; }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .tools input, .tools select { padding:12px; border:1px solid #d5dce6; border-radius:8px; font-size:16px; background:#fff; }
+  .tools input { flex:1; min-width:200px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); display:flex; flex-direction:column; gap:8px; }
+  .card h3 { margin:0; font-size:17px; }
+  .tag { display:inline-block; font-size:12px; background:#e7f0ff; color:var(--main); padding:3px 8px; border-radius:20px; margin-right:6px; }
+  .card a { margin-top:auto; text-align:center; background:var(--main); color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="langs">
+    <button id="btn-kz">ҚАЗ</button>
+    <button id="btn-ru" class="active">РУС</button>
+  </div>
+  <h1>NexusMedLibrary</h1>
+  <p id="subtitle"></p>
+</header>
+
+<main>
+  <div class="tools">
+    <input id="search" type="search">
+    <select id="subject"></select>
+    <select id="booklang"></select>
+  </div>
+  <div id="count" style="color:var(--muted);margin-bottom:10px;"></div>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" style="display:none;"></div>
+</main>
+<footer id="footer"></footer>
+
+<script src="books.js"></script>
+<script>
+const T = {
+  ru: {
+    subtitle: "Бесплатная медицинская библиотека для студентов",
+    search: "Поиск по названию...",
+    allSubjects: "Все предметы",
+    allLangs: "Все языки",
+    download: "Скачать",
+    found: "Найдено книг: ",
+    empty: "Ничего не найдено",
+    footer: "Сайт для студентов, бесплатно"
+  },
+  kz: {
+    subtitle: "Студенттерге арналған тегін медициналық кітапхана",
+    search: "Атауы бойынша іздеу...",
+    allSubjects: "Барлық пәндер",
+    allLangs: "Барлық тілдер",
+    download: "Жүктеу",
+    found: "Табылған кітаптар: ",
+    empty: "Ештеңе табылмады",
+    footer: "Студенттерге арналған тегін сайт"
+  }
+};
+const LANG_NAMES = { kz: "Қазақша", ru: "Русский", en: "English" };
+let lang = localStorage.getItem("lang") || "ru";
+
+const $ = id => document.getElementById(id);
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem("lang", l);
+  $("btn-kz").classList.toggle("active", l === "kz");
+  $("btn-ru").classList.toggle("active", l === "ru");
+  document.documentElement.lang = l === "kz" ? "kk" : "ru";
+  const t = T[l];
+  $("subtitle").textContent = t.subtitle;
+  $("search").placeholder = t.search;
+  $("footer").textContent = t.footer;
+
+  const subj = $("subject");
+  const keepS = subj.value;
+  subj.innerHTML = '<option value="">' + t.allSubjects + "</option>" +
+    SUBJECTS.map(s => '<option value="' + s + '">' + s + "</option>").join("");
+  subj.value = keepS;
+
+  const bl = $("booklang");
+  const keepL = bl.value;
+  bl.innerHTML = '<option value="">' + t.allLangs + "</option>" +
+    Object.keys(LANG_NAMES).map(k => '<option value="' + k + '">' + LANG_NAMES[k] + "</option>").join("");
+  bl.value = keepL;
+  render();
+}
+
+function render() {
+  const t = T[lang];
+  const q = $("search").value.trim().toLowerCase();
+  const s = $("subject").value;
+  const bl = $("booklang").value;
+  const list = BOOKS.filter(b =>
+    (!q || b.title.toLowerCase().includes(q)) &&
+    (!s || b.subject === s) &&
+    (!bl || b.lang === bl)
+  );
+  $("count").textContent = t.found + list.length;
+  $("grid").innerHTML = list.map(b =>
+    '<div class="card"><h3></h3><div><span class="tag"></span><span class="tag"></span></div>' +
+    '<a target="_blank" rel="noopener" download></a></div>'
+  ).join("");
+  const cards = $("grid").children;
+  list.forEach((b, i) => {
+    const c = cards[i];
+    c.querySelector("h3").textContent = b.title;
+    const tags = c.querySelectorAll(".tag");
+    tags[0].textContent = b.subject;
+    tags[1].textContent = LANG_NAMES[b.lang] || b.lang;
+    const a = c.querySelector("a");
+    a.href = b.link;
+    a.textContent = t.download;
+  });
+  $("empty").style.display = list.length ? "none" : "block";
+  $("empty").textContent = t.empty;
+}
+
+$("btn-kz").onclick = () => setLang("kz");
+$("btn-ru").onclick = () => setLang("ru");
+$("search").oninput = render;
+$("subject").onchange = render;
+$("booklang").onchange = render;
+setLang(lang);
+</script>
+</body>
+</html>
