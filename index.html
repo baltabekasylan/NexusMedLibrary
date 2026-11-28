@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="logo.png">
 <title>NexusMedLibrary | Медициналық кітапхана / Медицинская библиотека для студентов</title>
 <meta name="description" content="Бесплатная медицинская библиотека для студентов: учебники и материалы по анатомии и другим предметам. Студенттерге арналған тегін медициналық кітапхана.">
 <meta name="robots" content="index, follow">
@@ -78,7 +79,7 @@
   :root[data-theme="glass"] body::before { opacity:1; }
 
   /* Плавный переход между темами */
-  body, header, .card, .scard, .tools input, .tools select, .tag, .resume, .hbtn, .read, .cover, .resume button, .dl, .bar {
+  body, header, .card, .tools input, .tools select, .tag, .resume, .hbtn, .read, .cover, .resume button, .dl, .bar {
     transition:background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
   }
 
@@ -94,6 +95,9 @@
   .hbtn.active { background:var(--hdr-active-bg); color:var(--hdr-active-text); font-weight:600; }
   header h1 { margin:0 0 6px; font-size:30px; letter-spacing:.3px; }
   header p { margin:0; opacity:.92; }
+  .brand { display:inline-flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
+  .brand:focus-visible { outline:3px solid #ffffff; outline-offset:4px; border-radius:12px; }
+  .logo { width:48px; height:48px; border-radius:13px; background:#f7f9fd; object-fit:contain; flex:0 0 auto; box-shadow:0 2px 8px rgba(0,0,0,.25); }
 
   /* Кнопка и меню выбора темы */
   .themewrap { position:relative; }
@@ -119,13 +123,18 @@
   .sec-title { margin:0 0 10px; font-size:16px; color:var(--muted); font-weight:600; }
   .cont { margin-bottom:18px; }
 
-  /* Каталог предметов */
-  .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
-  .scard { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:var(--shadow); display:flex; gap:14px; align-items:center; cursor:pointer; text-align:left; color:var(--text); font:inherit; width:100%;
-    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); transition:background-color .3s ease, border-color .3s ease, box-shadow .25s ease, transform .25s ease; }
-  .scard:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
-  .scard .sname { font-weight:700; font-size:17px; }
-  .scard .smeta { color:var(--muted); font-size:13px; margin-top:3px; line-height:1.35; }
+  /* Главная: предметы (чипы) и перемешанные книги */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .chip { display:inline-flex; align-items:center; gap:8px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:9px 12px 9px 16px; font-size:15px; font-weight:600; cursor:pointer; min-height:42px; font-family:inherit;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); transition:background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .25s ease; }
+  .chip:hover { box-shadow:var(--shadow-hover); }
+  .chip b { background:var(--tag-bg); color:var(--tag-text); border-radius:999px; font-size:12px; padding:3px 9px; }
+  .shelf-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .shelf-head .sec-title { margin:0; }
+  .shuffle, .more { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 16px; font-size:15px; font-weight:600; cursor:pointer; min-height:42px; font-family:inherit;
+    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+  .shuffle:hover, .more:hover { box-shadow:var(--shadow-hover); }
+  .more { display:block; margin:20px auto 0; }
   .crumb { display:flex; align-items:center; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
   .crumb button { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 14px; font-size:15px; cursor:pointer; min-height:40px; }
   .crumb h2 { margin:0; font-size:22px; }
@@ -209,7 +218,7 @@
   }
   @media (prefers-reduced-motion:reduce) {
     * { transition:none !important; animation:none !important; }
-    .card:hover, .scard:hover { transform:none; }
+    .card:hover { transform:none; }
   }
 </style>
 </head>
@@ -230,7 +239,7 @@
       <button class="hbtn active" id="btn-ru" type="button">РУС</button>
     </div>
   </div>
-  <h1>NexusMedLibrary</h1>
+  <h1><a class="brand" id="home-link" href="./"><img class="logo" src="logo.png" alt="" width="48" height="48" onerror="this.style.display='none'"><span>NexusMedLibrary</span></a></h1>
   <p id="subtitle"></p>
 </header>
 
@@ -320,6 +329,10 @@ const T = {
     loading: "Загрузка книги...",
     found: "Найдено книг: ",
     booksCount: "Книг: ",
+    subjectsTitle: "Предметы",
+    booksTitle: "Книги",
+    shuffle: "🔀 Перемешать",
+    more: "Показать ещё",
     empty: "Ничего не найдено",
     catalog: "← Каталог",
     otherAuthors: "Другие авторы",
@@ -353,6 +366,10 @@ const T = {
     loading: "Кітап жүктелуде...",
     found: "Табылған кітаптар: ",
     booksCount: "Кітап: ",
+    subjectsTitle: "Пәндер",
+    booksTitle: "Кітаптар",
+    shuffle: "🔀 Араластыру",
+    more: "Тағы көрсету",
     empty: "Ештеңе табылмады",
     catalog: "← Каталог",
     otherAuthors: "Басқа авторлар",
@@ -379,6 +396,18 @@ const T = {
 const LANG_NAMES = { kz: "Қазақша", ru: "Русский", en: "English" };
 let lang = localStorage.getItem("lang") || "ru";
 let currentSubject = null;
+
+/* Главная страница: книги выложены в случайном порядке при каждом заходе */
+const HOME_STEP = 12;
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const x = a[i]; a[i] = a[j]; a[j] = x;
+  }
+  return a;
+}
+let homeOrder = shuffle(BOOKS.slice());
+let homeShown = HOME_STEP;
 
 const $ = id => document.getElementById(id);
 function el(tag, cls, text) {
@@ -557,24 +586,34 @@ function render() {
   if (!currentSubject) {
     const subs = subjectList(list);
     if (!subs.length) { box.appendChild(el("div", "empty", t.empty)); return; }
-    const g = el("div", "sgrid");
+    box.appendChild(el("h2", "sec-title", t.subjectsTitle));
+    const chips = el("div", "chips");
     subs.forEach(s => {
-      const items = list.filter(b => b.subject === s);
-      const authors = [];
-      items.forEach(b => { if (b.author && authors.indexOf(b.author) < 0) authors.push(b.author); });
-      const c = el("button", "scard");
+      const n = list.filter(b => b.subject === s).length;
+      const c = el("button", "chip");
       c.type = "button";
-      const cv = el("div", "cover", s.charAt(0).toUpperCase());
-      cv.setAttribute("aria-hidden", "true");
-      c.appendChild(cv);
-      const info = el("div");
-      info.appendChild(el("div", "sname", s));
-      info.appendChild(el("div", "smeta", t.booksCount + items.length + (authors.length ? " · " + authors.join(", ") : "")));
-      c.appendChild(info);
+      c.appendChild(el("span", null, s));
+      c.appendChild(el("b", null, String(n)));
       c.onclick = () => openSubject(s);
-      g.appendChild(c);
+      chips.appendChild(c);
     });
-    box.appendChild(g);
+    box.appendChild(chips);
+
+    const head = el("div", "shelf-head");
+    head.appendChild(el("h2", "sec-title", t.booksTitle));
+    const sh = el("button", "shuffle", t.shuffle);
+    sh.type = "button";
+    sh.onclick = () => { homeOrder = shuffle(BOOKS.slice()); homeShown = HOME_STEP; render(); };
+    head.appendChild(sh);
+    box.appendChild(head);
+    const mixed = homeOrder.filter(b => list.indexOf(b) >= 0);
+    box.appendChild(grid(mixed.slice(0, homeShown)));
+    if (mixed.length > homeShown) {
+      const more = el("button", "more", t.more + " (" + (mixed.length - homeShown) + ")");
+      more.type = "button";
+      more.onclick = () => { homeShown += HOME_STEP; render(); };
+      box.appendChild(more);
+    }
     return;
   }
 
@@ -1034,6 +1073,20 @@ function setLang(l) {
   if (!$("bmpanel").hidden) renderBm();
   render();
 }
+
+/* Клик по названию или логотипу возвращает на главную страницу */
+$("home-link").onclick = e => {
+  e.preventDefault();
+  closeMenu();
+  $("search").value = "";
+  $("booklang").value = "";
+  currentSubject = null;
+  homeOrder = shuffle(BOOKS.slice());
+  homeShown = HOME_STEP;
+  history.replaceState({ subject: null }, "");
+  render();
+  window.scrollTo(0, 0);
+};
 
 $("btn-kz").onclick = () => setLang("kz");
 $("btn-ru").onclick = () => setLang("ru");
