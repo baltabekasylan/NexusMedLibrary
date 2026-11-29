@@ -31,10 +31,11 @@
 <script>
 /* Ставим сохранённую тему сразу, чтобы не было мигания при загрузке */
 (function () {
+  var valid = ["light", "dark", "glass", "library", "christmas", "neon"];
   var t = "light";
   try {
     t = localStorage.getItem("theme");
-    if (t !== "light" && t !== "dark" && t !== "glass") {
+    if (valid.indexOf(t) < 0) {
       t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
     }
   } catch (e) { t = "light"; }
@@ -70,13 +71,43 @@
     --tag-bg:rgba(108,188,255,.24); --tag-text:#e0f0ff; --input-bg:rgba(255,255,255,.12); --option-bg:#12233f; --focus:#9fd8ff;
     --menu-bg:#12233f; --blur:blur(16px) saturate(140%);
   }
+  :root[data-theme="library"] {
+    --bg:#231309; --surface:rgba(250,242,226,.94); --surface2:#efe1c7; --text:#2b190c; --muted:#6c4c34;
+    --accent:#8f4e1a; --accent-text:#fffaf0; --border:#d5b98e;
+    --shadow:0 4px 16px rgba(10,4,0,.38); --shadow-hover:0 10px 26px rgba(10,4,0,.52);
+    --header-bg:linear-gradient(135deg,rgba(56,31,16,.94),rgba(94,54,28,.92)); --header-text:#fdf4e3;
+    --hdr-btn:rgba(255,236,200,.16); --hdr-active-bg:#e7b457; --hdr-active-text:#231307;
+    --tag-bg:#e7d3b0; --tag-text:#593112; --input-bg:rgba(252,245,232,.95); --option-bg:#faf2e2; --focus:#e7b457;
+    --menu-bg:#faf2e2; --blur:blur(8px);
+  }
+  :root[data-theme="christmas"] {
+    --bg:#081c14; --surface:rgba(15,39,28,.82); --surface2:rgba(255,255,255,.10); --text:#f7faf6; --muted:#c2d9cb;
+    --accent:#e5b23a; --accent-text:#231204; --border:rgba(255,216,120,.28);
+    --shadow:0 6px 22px rgba(0,0,0,.38); --shadow-hover:0 10px 28px rgba(0,0,0,.52);
+    --header-bg:linear-gradient(135deg,rgba(128,20,30,.90),rgba(20,66,42,.90)); --header-text:#fffaf0;
+    --hdr-btn:rgba(255,255,255,.16); --hdr-active-bg:#ffd56b; --hdr-active-text:#360d10;
+    --tag-bg:rgba(214,51,66,.30); --tag-text:#ffd6da; --input-bg:rgba(15,39,28,.86); --option-bg:#112b1f; --focus:#ffd56b;
+    --menu-bg:#112b1f; --blur:blur(12px) saturate(130%);
+  }
+  :root[data-theme="neon"] {
+    --bg:#060714; --surface:rgba(12,15,34,.86); --surface2:rgba(0,229,255,.10); --text:#eef8ff; --muted:#97b5db;
+    --accent:#00e5ff; --accent-text:#04131c; --border:rgba(0,229,255,.32);
+    --shadow:0 4px 20px rgba(0,229,255,.12); --shadow-hover:0 0 24px rgba(0,229,255,.28), 0 0 12px rgba(255,43,214,.18);
+    --header-bg:linear-gradient(135deg,rgba(9,11,28,.92),rgba(24,10,46,.90)); --header-text:#f3fbff;
+    --hdr-btn:rgba(0,229,255,.15); --hdr-active-bg:#00e5ff; --hdr-active-text:#04131c;
+    --tag-bg:rgba(255,43,214,.20); --tag-text:#ff9ef0; --input-bg:rgba(12,15,34,.90); --option-bg:#0c0f22; --focus:#ff4de3;
+    --menu-bg:#0c0f22; --blur:blur(12px) saturate(140%);
+  }
 
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
 
-  /* Фон для Glass */
-  body::before { content:""; position:fixed; inset:0; z-index:-1; background:var(--glass-bg, none) center / cover no-repeat; opacity:0; transition:opacity .45s ease; pointer-events:none; }
-  :root[data-theme="glass"] body::before { opacity:1; }
+  /* Сцены (фоны) для тем с иллюстрациями */
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:var(--scene-bg, none) center / cover no-repeat; opacity:0; transition:opacity .45s ease; pointer-events:none; }
+  :root[data-theme="glass"] body::before,
+  :root[data-theme="library"] body::before,
+  :root[data-theme="christmas"] body::before,
+  :root[data-theme="neon"] body::before { opacity:1; }
 
   /* Плавный переход между темами */
   body, header, .card, .tools input, .tools select, .tag, .hbtn, .read, .cover, .dl, .bar, .drawer, .d-acc-btn {
@@ -88,7 +119,11 @@
 
   header { position:relative; z-index:20; background:var(--header-bg); color:var(--header-text); padding:14px 16px 26px; text-align:center;
     -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-bottom:1px solid transparent; }
-  :root[data-theme="glass"] header { border-bottom-color:var(--border); }
+  :root[data-theme="glass"] header,
+  :root[data-theme="library"] header,
+  :root[data-theme="christmas"] header,
+  :root[data-theme="neon"] header { border-bottom-color:var(--border); }
+  :root[data-theme="neon"] header h1 { text-shadow:0 0 16px rgba(0,229,255,.45); }
   .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:960px; margin:0 auto 18px; }
   .topleft { display:flex; align-items:center; gap:8px; }
   .langs { display:flex; gap:6px; align-items:center; }
@@ -102,7 +137,7 @@
 
   /* Кнопка и меню выбора темы */
   .themewrap { position:relative; }
-  .tmenu { position:absolute; top:calc(100% + 8px); left:0; min-width:200px; background:var(--menu-bg); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:8px; box-shadow:var(--shadow-hover); display:flex; flex-direction:column; gap:4px; z-index:30; text-align:left; }
+  .tmenu { position:absolute; top:calc(100% + 8px); left:0; min-width:210px; max-height:75vh; overflow-y:auto; background:var(--menu-bg); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:8px; box-shadow:var(--shadow-hover); display:flex; flex-direction:column; gap:4px; z-index:30; text-align:left; }
   .tmenu[hidden] { display:none; }
   .tm { background:transparent; color:var(--text); border:0; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:15px; text-align:left; display:flex; gap:8px; align-items:center; min-height:42px; }
   .tm:hover { background:var(--surface2); }
@@ -116,6 +151,8 @@
   .drawer-bg.open { opacity:1; visibility:visible; pointer-events:auto; }
   .drawer { position:fixed; top:0; left:0; bottom:0; width:min(310px,85vw); z-index:81; background:var(--menu-bg); color:var(--text); border-right:1px solid var(--border); box-shadow:var(--shadow-hover); display:flex; flex-direction:column; transform:translateX(-100%); transition:transform .28s cubic-bezier(.22,1,.36,1); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
   :root[data-theme="glass"] .drawer { background:rgba(14,28,52,.86); }
+  :root[data-theme="christmas"] .drawer { background:rgba(13,34,24,.94); }
+  :root[data-theme="neon"] .drawer { background:rgba(10,12,28,.94); }
   .drawer.open { transform:translateX(0); }
   .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border); }
   .drawer-title { font-size:17px; font-weight:700; }
@@ -143,6 +180,12 @@
   .tools input { flex:1; min-width:200px; }
   #count { color:var(--muted); margin-bottom:12px; font-size:14px; }
   #count:empty { display:none; }
+  :root[data-theme="library"] #count,
+  :root[data-theme="library"] .sec-title,
+  :root[data-theme="library"] .author,
+  :root[data-theme="library"] .author span,
+  :root[data-theme="library"] .crumb h2,
+  :root[data-theme="library"] .empty { color:#f7ead3; text-shadow:0 1px 3px rgba(0,0,0,.75); }
 
   .sec-title { margin:0 0 10px; font-size:16px; color:var(--muted); font-weight:600; }
 
@@ -180,7 +223,9 @@
 
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
-  :root[data-theme="glass"] footer { color:#e3edf9; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+  :root[data-theme="glass"] footer,
+  :root[data-theme="library"] footer,
+  :root[data-theme="christmas"] footer { color:#ece5d8; text-shadow:0 1px 3px rgba(0,0,0,.65); }
 
   /* ===== Читалка (всегда тёмная) ===== */
   #reader { position:fixed; inset:0; z-index:100; background:#1c1d20; display:none; flex-direction:column; height:100vh; height:100dvh; color:#fff; }
@@ -226,6 +271,8 @@
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
     :root[data-theme="glass"] { --surface:rgba(14,28,52,.82); --header-bg:rgba(14,28,52,.85); --input-bg:rgba(20,36,64,.9); --menu-bg:#12233f; }
     :root[data-theme="glass"] .drawer { background:#12233f; }
+    :root[data-theme="christmas"] .drawer { background:#112b1f; }
+    :root[data-theme="neon"] .drawer { background:#0c0f22; }
   }
 
   @media (max-width:520px) {
@@ -248,9 +295,12 @@
       <div class="themewrap">
         <button class="hbtn" id="theme-btn" type="button" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">🎨</span><span class="lbl" id="theme-lbl"></span></button>
         <div class="tmenu" id="tmenu" hidden>
-          <button class="tm" type="button" data-theme-btn="light" aria-pressed="false"><span aria-hidden="true">☀️</span> Light</button>
-          <button class="tm" type="button" data-theme-btn="dark" aria-pressed="false"><span aria-hidden="true">🌙</span> Dark</button>
-          <button class="tm" type="button" data-theme-btn="glass" aria-pressed="false"><span aria-hidden="true">🪟</span> Glass</button>
+          <button class="tm" type="button" data-theme-btn="light" aria-pressed="false"><span aria-hidden="true">☀️</span><span>Light</span></button>
+          <button class="tm" type="button" data-theme-btn="dark" aria-pressed="false"><span aria-hidden="true">🌙</span><span>Dark</span></button>
+          <button class="tm" type="button" data-theme-btn="glass" aria-pressed="false"><span aria-hidden="true">🪟</span><span>Glass</span></button>
+          <button class="tm" type="button" data-theme-btn="library" aria-pressed="false"><span aria-hidden="true">📚</span><span id="tl-library">Библиотека</span></button>
+          <button class="tm" type="button" data-theme-btn="christmas" aria-pressed="false"><span aria-hidden="true">🎄</span><span id="tl-christmas">Рождество</span></button>
+          <button class="tm" type="button" data-theme-btn="neon" aria-pressed="false"><span aria-hidden="true">⚡</span><span id="tl-neon">Неон</span></button>
           <select id="bgsel" hidden></select>
         </div>
       </div>
@@ -355,6 +405,134 @@ const BACKGROUNDS = {
   }
 };
 
+/* ===== СЦЕНЫ ДЛЯ ТЕМ: БИБЛИОТЕКА, РОЖДЕСТВО, НЕОН ===== */
+const THEME_SCENES = {
+  library: {
+    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>
+<defs>
+<linearGradient id='bg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#190c05'/><stop offset='.5' stop-color='#2c170b'/><stop offset='1' stop-color='#160a04'/></linearGradient>
+<linearGradient id='wood' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7a4826'/><stop offset='.35' stop-color='#5a3319'/><stop offset='1' stop-color='#361c0c'/></linearGradient>
+<radialGradient id='lamp'><stop offset='0' stop-color='#ffca7a' stop-opacity='.34'/><stop offset='.55' stop-color='#d98636' stop-opacity='.12'/><stop offset='1' stop-color='#d98636' stop-opacity='0'/></radialGradient>
+</defs>
+<rect width='1600' height='900' fill='url(#bg)'/>
+<!-- Книги на верхней полке -->
+<g opacity='.85'>
+<rect x='50' y='72' width='34' height='158' rx='3' fill='#6d1f1f'/><rect x='54' y='96' width='26' height='5' fill='#d6a853'/>
+<rect x='88' y='88' width='28' height='142' rx='3' fill='#1f4a32'/><rect x='91' y='112' width='22' height='4' fill='#d6a853'/>
+<rect x='120' y='64' width='40' height='166' rx='3' fill='#20395c'/><rect x='126' y='90' width='28' height='6' fill='#d6a853'/>
+<rect x='164' y='82' width='30' height='148' rx='3' fill='#8a581c'/><rect x='198' y='74' width='36' height='156' rx='3' fill='#4e2a17'/>
+<rect x='238' y='92' width='26' height='138' rx='3' fill='#752525'/><rect x='268' y='70' width='42' height='160' rx='3' fill='#274838'/>
+<rect x='314' y='84' width='32' height='146' rx='3' fill='#b6894a'/><rect x='350' y='76' width='38' height='154' rx='3' fill='#382315'/>
+<rect x='392' y='88' width='28' height='142' rx='3' fill='#2a3e5e'/><rect x='424' y='72' width='34' height='158' rx='3' fill='#6b2222'/>
+<rect x='580' y='78' width='36' height='152' rx='3' fill='#274c39'/><rect x='620' y='68' width='42' height='162' rx='3' fill='#732222'/>
+<rect x='666' y='88' width='30' height='142' rx='3' fill='#9b6c29'/><rect x='700' y='74' width='36' height='156' rx='3' fill='#23395a'/>
+<rect x='740' y='86' width='28' height='144' rx='3' fill='#4b2b18'/><rect x='772' y='72' width='38' height='158' rx='3' fill='#6d2424'/>
+<rect x='814' y='90' width='32' height='140' rx='3' fill='#2a4e3e'/><rect x='850' y='76' width='40' height='154' rx='3' fill='#8f5c20'/>
+<rect x='894' y='82' width='30' height='148' rx='3' fill='#233552'/><rect x='928' y='70' width='36' height='160' rx='3' fill='#5a3019'/>
+<rect x='1100' y='74' width='38' height='156' rx='3' fill='#213a5e'/><rect x='1142' y='86' width='30' height='144' rx='3' fill='#752626'/>
+<rect x='1176' y='70' width='42' height='160' rx='3' fill='#294e3c'/><rect x='1222' y='84' width='32' height='146' rx='3' fill='#996827'/>
+<rect x='1258' y='76' width='36' height='154' rx='3' fill='#4f2c18'/><rect x='1298' y='90' width='28' height='140' rx='3' fill='#6f2121'/>
+<rect x='1330' y='72' width='40' height='158' rx='3' fill='#243b5c'/><rect x='1374' y='82' width='34' height='148' rx='3' fill='#2e5240'/>
+<rect x='1412' y='74' width='38' height='156' rx='3' fill='#88561c'/><rect x='1454' y='88' width='30' height='142' rx='3' fill='#5e2121'/>
+</g>
+<!-- Книги на средней полке -->
+<g opacity='.85'>
+<rect x='60' y='340' width='38' height='160' rx='3' fill='#233a5c'/><rect x='65' y='366' width='28' height='5' fill='#d6a853'/>
+<rect x='102' y='354' width='30' height='146' rx='3' fill='#732222'/><rect x='136' y='336' width='42' height='164' rx='3' fill='#284c39'/>
+<rect x='182' y='350' width='32' height='150' rx='3' fill='#9b6b28'/><rect x='218' y='342' width='36' height='158' rx='3' fill='#4e2b18'/>
+<rect x='258' y='358' width='28' height='142' rx='3' fill='#6b2121'/><rect x='290' y='338' width='40' height='162' rx='3' fill='#223654'/>
+<rect x='334' y='352' width='34' height='148' rx='3' fill='#2a503e'/><rect x='372' y='344' width='36' height='156' rx='3' fill='#8a581d'/>
+<rect x='590' y='344' width='34' height='156' rx='3' fill='#6e2222'/><rect x='628' y='356' width='30' height='144' rx='3' fill='#23395a'/>
+<rect x='662' y='338' width='42' height='162' rx='3' fill='#8d5b20'/><rect x='708' y='350' width='32' height='150' rx='3' fill='#264938'/>
+<rect x='744' y='342' width='38' height='158' rx='3' fill='#522e19'/><rect x='786' y='358' width='28' height='142' rx='3' fill='#742626'/>
+<rect x='818' y='344' width='36' height='156' rx='3' fill='#203758'/><rect x='858' y='350' width='34' height='150' rx='3' fill='#2b4f3d'/>
+<rect x='1110' y='342' width='36' height='158' rx='3' fill='#5a301a'/><rect x='1150' y='354' width='30' height='146' rx='3' fill='#254b39'/>
+<rect x='1184' y='338' width='40' height='162' rx='3' fill='#722222'/><rect x='1228' y='348' width='32' height='152' rx='3' fill='#213757'/>
+<rect x='1264' y='356' width='30' height='144' rx='3' fill='#986726'/><rect x='1298' y='340' width='40' height='160' rx='3' fill='#4c2b18'/>
+<rect x='1342' y='352' width='34' height='148' rx='3' fill='#6c2020'/><rect x='1380' y='342' width='38' height='158' rx='3' fill='#294d3b'/>
+</g>
+<!-- Книги на нижней полке -->
+<g opacity='.8'>
+<rect x='55' y='612' width='40' height='168' rx='3' fill='#4c2b18'/><rect x='100' y='624' width='32' height='156' rx='3' fill='#264a38'/>
+<rect x='136' y='608' width='38' height='172' rx='3' fill='#742424'/><rect x='178' y='622' width='34' height='158' rx='3' fill='#223859'/>
+<rect x='216' y='614' width='36' height='166' rx='3' fill='#946425'/><rect x='256' y='628' width='30' height='152' rx='3' fill='#6a2121'/>
+<rect x='585' y='616' width='36' height='164' rx='3' fill='#23395a'/><rect x='625' y='608' width='42' height='172' rx='3' fill='#294d3b'/>
+<rect x='671' y='624' width='32' height='156' rx='3' fill='#722323'/><rect x='707' y='614' width='38' height='166' rx='3' fill='#8e5d20'/>
+<rect x='1105' y='614' width='40' height='166' rx='3' fill='#6f2222'/><rect x='1149' y='624' width='32' height='156' rx='3' fill='#223756'/>
+<rect x='1185' y='610' width='38' height='170' rx='3' fill='#274b39'/><rect x='1227' y='620' width='34' height='160' rx='3' fill='#966526'/>
+</g>
+<!-- Деревянные полки и стойки -->
+<rect x='0' y='230' width='1600' height='26' fill='url(#wood)'/>
+<rect x='0' y='500' width='1600' height='26' fill='url(#wood)'/>
+<rect x='0' y='780' width='1600' height='30' fill='url(#wood)'/>
+<rect x='520' y='0' width='34' height='900' fill='url(#wood)'/>
+<rect x='1040' y='0' width='34' height='900' fill='url(#wood)'/>
+<!-- Тёплый свет лампы и мягкое затемнение для читаемости -->
+<circle cx='800' cy='180' r='520' fill='url(#lamp)'/>
+<circle cx='260' cy='460' r='360' fill='url(#lamp)'/>
+<circle cx='1340' cy='460' r='360' fill='url(#lamp)'/>
+<rect width='1600' height='900' fill='#140903' opacity='.28'/>
+</svg>`
+  },
+  christmas: {
+    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>
+<defs>
+<linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#06150e'/><stop offset='.55' stop-color='#0f2e20'/><stop offset='1' stop-color='#194531'/></linearGradient>
+<radialGradient id='g1'><stop offset='0' stop-color='#ffd966' stop-opacity='.55'/><stop offset='1' stop-color='#ffd966' stop-opacity='0'/></radialGradient>
+<radialGradient id='g2'><stop offset='0' stop-color='#ff4f5e' stop-opacity='.42'/><stop offset='1' stop-color='#ff4f5e' stop-opacity='0'/></radialGradient>
+<g id='tree'><path d='M0 -180 L54 -90 H24 L76 0 H30 L96 105 H-96 L-30 0 H-76 L-24 -90 H-54Z' fill='#0a2618'/><rect x='-12' y='105' width='24' height='28' fill='#2a1a10'/></g>
+</defs>
+<rect width='1600' height='900' fill='url(#sky)'/>
+<!-- Огоньки гирлянды (боке) -->
+<circle cx='220' cy='120' r='90' fill='url(#g1)'/><circle cx='460' cy='90' r='70' fill='url(#g2)'/>
+<circle cx='780' cy='110' r='85' fill='url(#g1)'/><circle cx='1120' cy='85' r='75' fill='url(#g2)'/>
+<circle cx='1410' cy='140' r='95' fill='url(#g1)'/><circle cx='140' cy='460' r='65' fill='url(#g2)'/>
+<circle cx='1470' cy='480' r='70' fill='url(#g1)'/>
+<!-- Снежные холмы и украшенные ёлки -->
+<path d='M0 730 Q400 660 820 720 T1600 700 V900 H0Z' fill='#d8ece3' opacity='.22'/>
+<path d='M0 790 Q480 730 960 785 T1600 765 V900 H0Z' fill='#e8f4ee' opacity='.32'/>
+<use href='#tree' transform='translate(140 675) scale(1.25)'/>
+<use href='#tree' transform='translate(300 725) scale(.85)'/>
+<use href='#tree' transform='translate(1440 670) scale(1.3)'/>
+<use href='#tree' transform='translate(1285 725) scale(.9)'/>
+<!-- Игрушки и звёздочки на ёлках -->
+<circle cx='140' cy='450' r='8' fill='#ffd859'/><circle cx='115' cy='570' r='7' fill='#ff5263'/><circle cx='170' cy='615' r='7' fill='#ffd859'/><circle cx='135' cy='685' r='8' fill='#ff5263'/>
+<circle cx='1440' cy='435' r='9' fill='#ffd859'/><circle cx='1415' cy='565' r='7' fill='#ff5263'/><circle cx='1475' cy='620' r='7' fill='#ffd859'/><circle cx='1445' cy='690' r='8' fill='#ff5263'/>
+<!-- Снежинки -->
+<g fill='#ffffff' opacity='.65'><circle cx='90' cy='180' r='3'/><circle cx='270' cy='260' r='2.5'/><circle cx='420' cy='190' r='3.5'/><circle cx='590' cy='310' r='2'/><circle cx='710' cy='210' r='3'/><circle cx='880' cy='280' r='2.5'/><circle cx='1030' cy='170' r='3.5'/><circle cx='1190' cy='300' r='2.5'/><circle cx='1350' cy='220' r='3'/><circle cx='1520' cy='290' r='2.5'/><circle cx='200' cy='420' r='2.5'/><circle cx='510' cy='480' r='3'/><circle cx='760' cy='430' r='2'/><circle cx='1090' cy='460' r='3'/><circle cx='1310' cy='430' r='2.5'/><circle cx='350' cy='590' r='3'/><circle cx='650' cy='610' r='2.5'/><circle cx='940' cy='570' r='3'/><circle cx='1200' cy='610' r='2'/></g>
+</svg>`
+  },
+  neon: {
+    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>
+<defs>
+<linearGradient id='ns' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#040510'/><stop offset='.6' stop-color='#0b0a22'/><stop offset='1' stop-color='#190933'/></linearGradient>
+<radialGradient id='nc'><stop offset='0' stop-color='#00f0ff' stop-opacity='.28'/><stop offset='1' stop-color='#00f0ff' stop-opacity='0'/></radialGradient>
+<radialGradient id='nm'><stop offset='0' stop-color='#ff2bd6' stop-opacity='.26'/><stop offset='1' stop-color='#ff2bd6' stop-opacity='0'/></radialGradient>
+</defs>
+<rect width='1600' height='900' fill='url(#ns)'/>
+<circle cx='280' cy='220' r='440' fill='url(#nc)'/>
+<circle cx='1340' cy='280' r='460' fill='url(#nm)'/>
+<circle cx='800' cy='760' r='420' fill='url(#nc)'/>
+<!-- Неоновая перспектива и линии -->
+<g stroke='#00f0ff' stroke-opacity='.20' stroke-width='1.5' fill='none'>
+<line x1='0' y1='640' x2='1600' y2='640'/>
+<line x1='0' y1='690' x2='1600' y2='690'/>
+<line x1='0' y1='755' x2='1600' y2='755'/>
+<line x1='0' y1='835' x2='1600' y2='835'/>
+<line x1='800' y1='610' x2='800' y2='900'/>
+<line x1='700' y1='610' x2='380' y2='900'/>
+<line x1='600' y1='610' x2='0' y2='860'/>
+<line x1='900' y1='610' x2='1220' y2='900'/>
+<line x1='1000' y1='610' x2='1600' y2='860'/>
+</g>
+<line x1='0' y1='610' x2='1600' y2='610' stroke='#ff2bd6' stroke-opacity='.45' stroke-width='2.5'/>
+<g stroke='#ff2bd6' stroke-opacity='.18' stroke-width='1.5' fill='none'>
+<circle cx='180' cy='180' r='70'/><circle cx='1420' cy='170' r='90'/>
+</g>
+</svg>`
+  }
+};
+
 const T = {
   ru: {
     subtitle: "Бесплатная медицинская библиотека для студентов",
@@ -385,6 +563,9 @@ const T = {
     openReader: "📖 Открыть читалку, вкладок: ",
     theme: "Тема",
     themeAria: "Выбор темы оформления",
+    themeLibrary: "Библиотека",
+    themeChristmas: "Рождество",
+    themeNeon: "Неон",
     bg: "Фон",
     prev: "Предыдущая страница",
     next: "Следующая страница",
@@ -427,6 +608,9 @@ const T = {
     openReader: "📖 Оқу терезесін ашу, беттер: ",
     theme: "Тақырып",
     themeAria: "Безендіру тақырыбын таңдау",
+    themeLibrary: "Кітапхана",
+    themeChristmas: "Рождество",
+    themeNeon: "Неон",
     bg: "Фон",
     prev: "Алдыңғы бет",
     next: "Келесі бет",
@@ -463,24 +647,36 @@ const store = {
 };
 
 /* ===== ТЕМЫ ===== */
+const VALID_THEMES = ["light", "dark", "glass", "library", "christmas", "neon"];
+let currentBgKey = Object.keys(BACKGROUNDS)[0];
+
+function bgValue(bg) {
+  if (bg.url) return 'url("' + bg.url + '")';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(bg.svg) + '")';
+}
+function applyScene(themeName) {
+  let val = "none";
+  if (themeName === "glass") val = bgValue(BACKGROUNDS[currentBgKey]);
+  else if (THEME_SCENES[themeName]) val = bgValue(THEME_SCENES[themeName]);
+  if (val === "none") document.documentElement.style.removeProperty("--scene-bg");
+  else document.documentElement.style.setProperty("--scene-bg", val);
+}
 function setTheme(name) {
-  if (name !== "light" && name !== "dark" && name !== "glass") name = "light";
+  if (VALID_THEMES.indexOf(name) < 0) name = "light";
   document.documentElement.setAttribute("data-theme", name);
   try { localStorage.setItem("theme", name); } catch (e) {}
   document.querySelectorAll("[data-theme-btn]").forEach(b => {
     b.setAttribute("aria-pressed", b.getAttribute("data-theme-btn") === name ? "true" : "false");
   });
+  applyScene(name);
   updateBgPicker();
-}
-function bgValue(bg) {
-  if (bg.url) return 'url("' + bg.url + '")';
-  return 'url("data:image/svg+xml,' + encodeURIComponent(bg.svg) + '")';
 }
 function setBg(key) {
   if (!BACKGROUNDS[key]) key = Object.keys(BACKGROUNDS)[0];
-  document.documentElement.style.setProperty("--glass-bg", bgValue(BACKGROUNDS[key]));
+  currentBgKey = key;
   try { localStorage.setItem("bg", key); } catch (e) {}
   $("bgsel").value = key;
+  if (document.documentElement.getAttribute("data-theme") === "glass") applyScene("glass");
 }
 function initBackgrounds() {
   const sel = $("bgsel");
@@ -1157,6 +1353,9 @@ function setLang(l) {
   $("footer").textContent = t.footer;
   $("theme-lbl").textContent = t.theme;
   $("theme-btn").setAttribute("aria-label", t.themeAria);
+  $("tl-library").textContent = t.themeLibrary;
+  $("tl-christmas").textContent = t.themeChristmas;
+  $("tl-neon").textContent = t.themeNeon;
   $("bgsel").setAttribute("aria-label", t.bg);
   $("menu-btn").setAttribute("aria-label", t.menuAria);
   $("drawer-title").textContent = t.menuTitle;
