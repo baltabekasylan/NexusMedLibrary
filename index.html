@@ -79,7 +79,7 @@
   :root[data-theme="glass"] body::before { opacity:1; }
 
   /* Плавный переход между темами */
-  body, header, .card, .tools input, .tools select, .tag, .resume, .hbtn, .read, .cover, .resume button, .dl, .bar {
+  body, header, .card, .tools input, .tools select, .tag, .hbtn, .read, .cover, .dl, .bar, .drawer, .d-acc-btn {
     transition:background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
   }
 
@@ -90,6 +90,7 @@
     -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-bottom:1px solid transparent; }
   :root[data-theme="glass"] header { border-bottom-color:var(--border); }
   .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:960px; margin:0 auto 18px; }
+  .topleft { display:flex; align-items:center; gap:8px; }
   .langs { display:flex; gap:6px; align-items:center; }
   .hbtn { background:var(--hdr-btn); color:var(--header-text); border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:38px; }
   .hbtn.active { background:var(--hdr-active-bg); color:var(--hdr-active-text); font-weight:600; }
@@ -110,6 +111,29 @@
   .tmenu select[hidden] { display:none; }
   .tmenu select option { background:var(--option-bg); color:var(--text); }
 
+  /* ===== Боковая выдвижная панель слева ===== */
+  .drawer-bg { position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.45); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .25s ease, visibility .25s ease; }
+  .drawer-bg.open { opacity:1; visibility:visible; pointer-events:auto; }
+  .drawer { position:fixed; top:0; left:0; bottom:0; width:min(310px,85vw); z-index:81; background:var(--menu-bg); color:var(--text); border-right:1px solid var(--border); box-shadow:var(--shadow-hover); display:flex; flex-direction:column; transform:translateX(-100%); transition:transform .28s cubic-bezier(.22,1,.36,1); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+  :root[data-theme="glass"] .drawer { background:rgba(14,28,52,.86); }
+  .drawer.open { transform:translateX(0); }
+  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border); }
+  .drawer-title { font-size:17px; font-weight:700; }
+  .drawer-close { background:transparent; color:var(--text); border:0; width:38px; height:38px; border-radius:10px; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .drawer-close:hover { background:var(--surface2); }
+  .drawer-body { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .d-acc-btn { width:100%; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; min-height:46px; }
+  .d-acc-btn:hover { box-shadow:var(--shadow); }
+  .d-acc-btn .tri { width:12px; height:12px; flex:0 0 auto; transition:transform .2s ease; }
+  .d-acc-btn[aria-expanded="true"] .tri { transform:rotate(90deg); }
+  .d-acc-list { display:flex; flex-direction:column; gap:4px; padding:6px 0 4px 8px; }
+  .d-acc-list[hidden] { display:none; }
+  .d-sub { width:100%; text-align:left; background:transparent; color:var(--text); border:1px solid transparent; border-radius:10px; padding:9px 10px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:2px; }
+  .d-sub:hover { background:var(--surface2); border-color:var(--border); }
+  .d-sub-t { font-size:13.5px; font-weight:600; line-height:1.3; }
+  .d-sub-p { font-size:12px; color:var(--muted); }
+  .d-empty { font-size:13px; color:var(--muted); padding:8px 10px; }
+
   main { max-width:960px; margin:0 auto; padding:22px 16px 60px; }
   .tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
   .tools input, .tools select { padding:12px 14px; border:1px solid var(--border); border-radius:12px; font-size:16px; background:var(--input-bg); color:var(--text);
@@ -121,7 +145,6 @@
   #count:empty { display:none; }
 
   .sec-title { margin:0 0 10px; font-size:16px; color:var(--muted); font-weight:600; }
-  .cont { margin-bottom:18px; }
 
   /* Главная: предметы (чипы) и книги */
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
@@ -155,10 +178,6 @@
   .card .dl { text-align:center; color:var(--muted); font-size:13px; text-decoration:none; padding:4px; }
   .card .dl:hover { text-decoration:underline; }
 
-  .resume { display:flex; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:var(--shadow); align-items:center; justify-content:space-between; gap:10px;
-    -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
-  .resume span { font-size:14px; }
-  .resume button { background:var(--accent); color:var(--accent-text); border:0; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; white-space:nowrap; }
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
   :root[data-theme="glass"] footer { color:#e3edf9; text-shadow:0 1px 3px rgba(0,0,0,.5); }
@@ -205,7 +224,8 @@
 
   /* Если браузер не умеет размытие, делаем карточки плотнее */
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-    :root[data-theme="glass"] { --surface:rgba(14,28,52,.82); --header-bg:rgba(14,28,52,.85); --input-bg:rgba(20,36,64,.9); }
+    :root[data-theme="glass"] { --surface:rgba(14,28,52,.82); --header-bg:rgba(14,28,52,.85); --input-bg:rgba(20,36,64,.9); --menu-bg:#12233f; }
+    :root[data-theme="glass"] .drawer { background:#12233f; }
   }
 
   @media (max-width:520px) {
@@ -223,13 +243,16 @@
 <body>
 <header>
   <div class="topbar">
-    <div class="themewrap">
-      <button class="hbtn" id="theme-btn" type="button" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">🎨</span><span class="lbl" id="theme-lbl"></span></button>
-      <div class="tmenu" id="tmenu" hidden>
-        <button class="tm" type="button" data-theme-btn="light" aria-pressed="false"><span aria-hidden="true">☀️</span> Light</button>
-        <button class="tm" type="button" data-theme-btn="dark" aria-pressed="false"><span aria-hidden="true">🌙</span> Dark</button>
-        <button class="tm" type="button" data-theme-btn="glass" aria-pressed="false"><span aria-hidden="true">🪟</span> Glass</button>
-        <select id="bgsel" hidden></select>
+    <div class="topleft">
+      <button class="hbtn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="drawer"><span aria-hidden="true">☰</span></button>
+      <div class="themewrap">
+        <button class="hbtn" id="theme-btn" type="button" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">🎨</span><span class="lbl" id="theme-lbl"></span></button>
+        <div class="tmenu" id="tmenu" hidden>
+          <button class="tm" type="button" data-theme-btn="light" aria-pressed="false"><span aria-hidden="true">☀️</span> Light</button>
+          <button class="tm" type="button" data-theme-btn="dark" aria-pressed="false"><span aria-hidden="true">🌙</span> Dark</button>
+          <button class="tm" type="button" data-theme-btn="glass" aria-pressed="false"><span aria-hidden="true">🪟</span> Glass</button>
+          <select id="bgsel" hidden></select>
+        </div>
       </div>
     </div>
     <div class="langs">
@@ -250,6 +273,23 @@
   <div id="content"></div>
 </main>
 <footer id="footer"></footer>
+
+<div class="drawer-bg" id="drawer-bg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="drawer-title" id="drawer-title"></span>
+    <button class="drawer-close" id="drawer-close" type="button">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="d-acc">
+      <button class="d-acc-btn" id="rec-toggle" type="button" aria-expanded="false" aria-controls="rec-list">
+        <span id="rec-lbl"></span>
+        <svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 L9.5 6 L3 10.5 Z" fill="currentColor"/></svg>
+      </button>
+      <div class="d-acc-list" id="rec-list" hidden></div>
+    </div>
+  </div>
+</aside>
 
 <div id="reader">
   <div class="tabs" id="tabs"></div>
@@ -336,6 +376,10 @@ const T = {
     catalog: "← Каталог",
     otherAuthors: "Другие авторы",
     continueTitle: "Продолжить чтение",
+    menuTitle: "Меню",
+    menuAria: "Открыть боковое меню",
+    noRecents: "Вы пока не открывали книги",
+    openedRecently: "Открывали ранее",
     pageShort: "стр.",
     pageWord: "Страница",
     openReader: "📖 Открыть читалку, вкладок: ",
@@ -374,6 +418,10 @@ const T = {
     catalog: "← Каталог",
     otherAuthors: "Басқа авторлар",
     continueTitle: "Оқуды жалғастыру",
+    menuTitle: "Мәзір",
+    menuAria: "Бүйірлік мәзірді ашу",
+    noRecents: "Әзірше ашылған кітаптар жоқ",
+    openedRecently: "Жақында ашылды",
     pageShort: "бет",
     pageWord: "Бет",
     openReader: "📖 Оқу терезесін ашу, беттер: ",
@@ -463,6 +511,36 @@ document.querySelectorAll("[data-theme-btn]").forEach(b => {
   b.onclick = () => setTheme(b.getAttribute("data-theme-btn"));
 });
 
+/* ===== БОКОВАЯ ПАНЕЛЬ (СЛЕВА) ===== */
+function isDrawerOpen() { return $("drawer").classList.contains("open"); }
+function openDrawer() {
+  closeMenu();
+  renderDrawerRecents();
+  $("drawer").classList.add("open");
+  $("drawer-bg").classList.add("open");
+  $("drawer").setAttribute("aria-hidden", "false");
+  $("menu-btn").setAttribute("aria-expanded", "true");
+  document.body.style.overflow = "hidden";
+}
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("drawer-bg").classList.remove("open");
+  $("drawer").setAttribute("aria-hidden", "true");
+  $("menu-btn").setAttribute("aria-expanded", "false");
+  if (!readerOpen) document.body.style.overflow = "";
+}
+$("menu-btn").onclick = () => {
+  if (isDrawerOpen()) closeDrawer(); else openDrawer();
+};
+$("drawer-close").onclick = closeDrawer;
+$("drawer-bg").onclick = closeDrawer;
+$("rec-toggle").onclick = () => {
+  const list = $("rec-list");
+  const open = list.hidden;
+  list.hidden = !open;
+  $("rec-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+};
+
 /* ===== ДАННЫЕ О ЧТЕНИИ (хранятся в браузере) ===== */
 let positions = store.get("nml_pos", {});
 let bookmarks = store.get("nml_bm", {});
@@ -484,7 +562,32 @@ function recents() {
   return BOOKS.map(b => ({ b: b, p: positions[bookId(b)] }))
     .filter(x => x.p)
     .sort((a, b) => b.p.t - a.p.t)
-    .slice(0, 3);
+    .slice(0, 5);
+}
+function renderDrawerRecents() {
+  const t = T[lang];
+  const box = $("rec-list");
+  box.innerHTML = "";
+  const rec = recents();
+  if (!rec.length) {
+    box.appendChild(el("div", "d-empty", t.noRecents));
+    return;
+  }
+  rec.forEach(x => {
+    const item = el("button", "d-sub");
+    item.type = "button";
+    const name = (x.b.author ? x.b.author + " — " : "") + x.b.title;
+    item.appendChild(el("span", "d-sub-t", name));
+    const sub = x.p.page > 0
+      ? x.p.page + (x.p.total ? " / " + x.p.total : "") + " " + t.pageShort
+      : t.openedRecently;
+    item.appendChild(el("span", "d-sub-p", sub));
+    item.onclick = () => {
+      closeDrawer();
+      openBook(x.b);
+    };
+    box.appendChild(item);
+  });
 }
 
 /* ===== КАТАЛОГ ===== */
@@ -549,28 +652,13 @@ function render() {
   const list = filtered();
   $("count").textContent = q ? t.found + list.length : "";
 
+  renderDrawerRecents();
+
   if (tabs.length) {
     const bar = el("button", "bar", t.openReader + tabs.length);
     bar.type = "button";
     bar.onclick = () => showReader();
     box.appendChild(bar);
-  }
-
-  const rec = recents();
-  if (!q && !currentSubject && rec.length) {
-    const sec = el("div", "cont");
-    sec.appendChild(el("h2", "sec-title", t.continueTitle));
-    rec.forEach(x => {
-      const row = el("div", "resume");
-      const txt = x.b.title + (x.p.page > 1 ? " (" + t.pageShort + " " + x.p.page + (x.p.total ? " / " + x.p.total : "") + ")" : "");
-      row.appendChild(el("span", null, txt));
-      const bt = el("button", null, t.continueBtn);
-      bt.type = "button";
-      bt.onclick = () => openBook(x.b);
-      row.appendChild(bt);
-      sec.appendChild(row);
-    });
-    box.appendChild(sec);
   }
 
   if (q) {
@@ -1044,6 +1132,7 @@ window.addEventListener("popstate", e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (!$("tmenu").hidden) { closeMenu(); return; }
+    if (isDrawerOpen()) { closeDrawer(); return; }
     if (!$("bmpanel").hidden) { $("bmpanel").hidden = true; return; }
     if (readerOpen) $("rback").click();
   }
@@ -1069,6 +1158,10 @@ function setLang(l) {
   $("theme-lbl").textContent = t.theme;
   $("theme-btn").setAttribute("aria-label", t.themeAria);
   $("bgsel").setAttribute("aria-label", t.bg);
+  $("menu-btn").setAttribute("aria-label", t.menuAria);
+  $("drawer-title").textContent = t.menuTitle;
+  $("drawer-close").setAttribute("aria-label", t.close);
+  $("rec-lbl").textContent = t.continueTitle;
   $("booklang").setAttribute("aria-label", t.allLangs);
   $("pgin").setAttribute("aria-label", t.pageWord);
   $("rback").textContent = t.back;
@@ -1090,6 +1183,7 @@ function setLang(l) {
 $("home-link").onclick = e => {
   e.preventDefault();
   closeMenu();
+  closeDrawer();
   $("search").value = "";
   $("booklang").value = "";
   currentSubject = null;
