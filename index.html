@@ -170,29 +170,30 @@
   .tabs::-webkit-scrollbar { display:none; }
   .tab { display:flex; align-items:center; gap:6px; max-width:190px; min-width:110px; background:#2b2d31; color:#cfd3da; border-radius:10px 10px 0 0; padding:8px 6px 8px 12px; font-size:13px; cursor:pointer; flex:0 0 auto; }
   .tab.active { background:#3a3d44; color:#fff; }
-  .tab .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; text-align:left; }
+  .tab .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; text-align:left; background:transparent; color:inherit; border:0; font:inherit; cursor:pointer; padding:0; min-width:0; }
   .tab .x { border:0; background:transparent; color:inherit; font-size:15px; cursor:pointer; padding:4px 6px; border-radius:6px; line-height:1; }
   .tab .x:hover { background:rgba(255,255,255,.15); }
   .rtools { display:flex; flex-wrap:wrap; align-items:center; gap:4px; background:#3a3d44; padding:6px 8px; flex:0 0 auto; }
   .rb { background:transparent; color:#fff; border:0; font-size:17px; min-width:40px; height:40px; padding:0 10px; cursor:pointer; border-radius:10px; }
   .rb:active, .rb:hover { background:rgba(255,255,255,.14); }
   .rb.on { background:rgba(255,255,255,.22); }
-  .rb:focus-visible, .tab:focus-visible, .pg-in:focus-visible { outline:3px solid #8fd0ff; outline-offset:1px; }
+  .rb:focus-visible, .tab .tt:focus-visible, .tab .x:focus-visible, .pg-in:focus-visible { outline:3px solid #8fd0ff; outline-offset:1px; }
   .grp { display:inline-flex; align-items:center; gap:4px; }
   .pg-in { width:58px; height:36px; border-radius:8px; border:1px solid #5a5e66; background:#26282c; color:#fff; font-size:16px; text-align:center; }
   #pgtot { color:#cfd3da; font-size:14px; min-width:34px; }
   .sp { flex:1; }
   #reader.noctl .pc { display:none; }
   .views { position:relative; flex:1; min-height:0; }
-  .viewer { position:absolute; inset:0; overflow:auto; background:#202124; display:none; -webkit-overflow-scrolling:touch; }
-  .viewer.show { display:block; }
+  .viewer { position:absolute; inset:0; overflow:auto; background:#202124; visibility:hidden; pointer-events:none; z-index:0; -webkit-overflow-scrolling:touch; }
+  .viewer.show { visibility:visible; pointer-events:auto; z-index:1; }
   .pages { width:max-content; min-width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px 0 40px; }
   .pg { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.5); flex:0 0 auto; }
   .pg canvas { display:block; }
   .viewer.inv canvas { filter:invert(1) hue-rotate(180deg); }
   .viewer.inv .pg { background:#111; }
   .viewer iframe { width:100%; height:100%; border:0; display:block; }
-  .vmsg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#aaa; pointer-events:none; }
+  .vmsg { position:absolute; inset:0; display:flex; flex-direction:column; gap:14px; align-items:center; justify-content:center; text-align:center; padding:20px; color:#aaa; pointer-events:none; }
+  .vmsg a { pointer-events:auto; background:#4aa8ff; color:#06192e; font-weight:700; text-decoration:none; padding:12px 18px; border-radius:12px; }
   #bmpanel { position:absolute; right:8px; top:8px; width:min(320px,92vw); max-height:70%; overflow:auto; background:#2b2d31; border:1px solid #4a4d55; border-radius:14px; padding:10px; z-index:5; box-shadow:0 8px 24px rgba(0,0,0,.5); }
   #bmpanel[hidden] { display:none; }
   .bmh { font-weight:700; margin:2px 4px 8px; }
@@ -276,9 +277,9 @@
 <script src="books.js"></script>
 <script>
 /* ===== НАСТРОЙКА ЧИТАЛКИ =====
-   Вставьте сюда ключ Google (Drive API), и включатся: память страницы,
-   закладки, плавная прокрутка. Пока ключа нет, книги открываются
-   через просмотр Google Drive (работает, но без памяти страницы). */
+   Книги с прямой ссылкой на PDF (Cloudflare R2) открываются в читалке сразу,
+   ключ не нужен. Ключ Google (Drive API) нужен только для книг, которые
+   ещё лежат на Google Drive: без него они открываются через просмотр Drive. */
 const DRIVE_API_KEY = "";
 const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -324,6 +325,8 @@ const T = {
     download: "Скачать",
     back: "← Назад",
     loading: "Загрузка книги...",
+    loadError: "Не удалось загрузить книгу. Проверьте интернет и попробуйте ещё раз.",
+    openFile: "Открыть / Скачать файл",
     found: "Найдено книг: ",
     booksCount: "Книг: ",
     subjectsTitle: "Предметы",
@@ -360,6 +363,8 @@ const T = {
     download: "Жүктеу",
     back: "← Артқа",
     loading: "Кітап жүктелуде...",
+    loadError: "Кітапты жүктеу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.",
+    openFile: "Файлды ашу / жүктеу",
     found: "Табылған кітаптар: ",
     booksCount: "Кітап: ",
     subjectsTitle: "Пәндер",
@@ -389,7 +394,8 @@ const T = {
   }
 };
 const LANG_NAMES = { kz: "Қазақша", ru: "Русский", en: "English" };
-let lang = localStorage.getItem("lang") || "ru";
+let lang = "ru";
+try { lang = localStorage.getItem("lang") === "kz" ? "kz" : "ru"; } catch (e) { lang = "ru"; }
 let currentSubject = null;
 
 /* Главная страница: книги идут в постоянном порядке, по 24 за раз */
@@ -462,11 +468,14 @@ let positions = store.get("nml_pos", {});
 let bookmarks = store.get("nml_bm", {});
 let invert = store.get("nml_inv", false);
 
+function isDrive(link) { return /^https?:\/\/(drive|docs)\.google\.com\//.test(link || ""); }
 function driveId(link) {
+  if (!isDrive(link)) return null;
   const m = (link || "").match(/[?&]id=([\w-]+)/) || (link || "").match(/\/d\/([\w-]+)/);
   return m ? m[1] : null;
 }
-function bookId(b) { return driveId(b.link) || b.title; }
+function isHttp(link) { return /^https?:\/\//i.test(link || ""); }
+function bookId(b) { return driveId(b.link) || b.link || b.title; }
 function savePos(b, page, total) {
   positions[bookId(b)] = { page: page, total: total, t: Date.now() };
   store.set("nml_pos", positions);
@@ -663,7 +672,8 @@ function hideReader() {
 }
 
 function openBook(b) {
-  if (!driveId(b.link)) { window.open(b.link, "_blank"); return; }
+  if (!driveId(b.link) && !isHttp(b.link)) return;
+  if (isDrive(b.link) && !driveId(b.link)) { window.open(b.link, "_blank"); return; }
   const id = bookId(b);
   let tab = tabs.find(t => t.id === id);
   if (!tab) {
@@ -712,12 +722,14 @@ function syncActive() {
 async function loadTab(tab) {
   const t = T[lang];
   tab.el.appendChild(el("div", "vmsg", t.loading));
-  if (!DRIVE_API_KEY) { useIframe(tab); return; }
+  const drive = !!driveId(tab.book.link);
+  if (drive && !DRIVE_API_KEY) { useIframe(tab); return; }
   try {
     await ensurePdfJs();
     if (tab.closed) return;
-    const id = driveId(tab.book.link);
-    const url = "https://www.googleapis.com/drive/v3/files/" + id + "?alt=media&key=" + encodeURIComponent(DRIVE_API_KEY);
+    const url = drive
+      ? "https://www.googleapis.com/drive/v3/files/" + driveId(tab.book.link) + "?alt=media&key=" + encodeURIComponent(DRIVE_API_KEY)
+      : tab.book.link;
     const pdf = await pdfjsLib.getDocument({ url: url }).promise;
     if (tab.closed) { pdf.destroy(); return; }
     tab.pdf = pdf;
@@ -739,8 +751,22 @@ async function loadTab(tab) {
     }
     refreshToolbar();
   } catch (e) {
-    if (!tab.closed) useIframe(tab);
+    if (tab.closed) return;
+    if (drive) useIframe(tab); else showError(tab);
   }
+}
+
+function showError(tab) {
+  const t = T[lang];
+  tab.mode = "error";
+  tab.ready = true;
+  tab.el.innerHTML = "";
+  const box = el("div", "vmsg", t.loadError);
+  const a = el("a", null, t.openFile);
+  a.href = tab.book.link; a.target = "_blank"; a.rel = "noopener";
+  box.appendChild(a);
+  tab.el.appendChild(box);
+  refreshToolbar();
 }
 
 function useIframe(tab) {
@@ -765,7 +791,7 @@ function buildPages(tab) {
     const d = el("div", "pg");
     d.dataset.n = String(i);
     wrap.appendChild(d);
-    tab.pages.push({ el: d, rendered: false, busy: false, busyGen: -1 });
+    tab.pages.push({ el: d, rendered: false, busy: false, busyGen: -1, ratio: 0 });
   }
   tab.el.appendChild(wrap);
   tab.el.addEventListener("scroll", () => onScroll(tab), { passive: true });
@@ -776,8 +802,10 @@ function layout(tab) {
   const avail = Math.max(200, Math.min(tab.el.clientWidth - 16, 900));
   tab.cw = tab.el.clientWidth;
   tab.w = Math.round(avail * tab.zoom);
-  const h = Math.round(tab.w * tab.ratio);
-  tab.pages.forEach(p => { p.el.style.width = tab.w + "px"; p.el.style.height = h + "px"; });
+  tab.pages.forEach(p => {
+    p.el.style.width = tab.w + "px";
+    p.el.style.height = Math.round(tab.w * (p.ratio || tab.ratio)) + "px";
+  });
 }
 function observe(tab) {
   if (tab.io) tab.io.disconnect();
@@ -809,7 +837,8 @@ async function renderPage(tab, n) {
     const page = await tab.pdf.getPage(n);
     const base = page.getViewport({ scale: 1 });
     const cssW = tab.w;
-    const cssH = cssW * base.height / base.width;
+    p.ratio = base.height / base.width;
+    const cssH = cssW * p.ratio;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const vp = page.getViewport({ scale: (cssW / base.width) * dpr });
     const cv = document.createElement("canvas");
@@ -904,15 +933,15 @@ function renderTabs() {
   bar.innerHTML = "";
   tabs.forEach(tab => {
     const c = el("div", "tab" + (tab.id === activeId ? " active" : ""));
-    c.setAttribute("role", "button");
-    c.tabIndex = 0;
-    c.appendChild(el("span", "tt", tab.book.title));
+    const name = el("button", "tt", tab.book.title);
+    name.type = "button";
+    name.onclick = () => activateTab(tab.id);
+    if (tab.id === activeId) name.setAttribute("aria-current", "true");
+    c.appendChild(name);
     const x = el("button", "x", "✕");
     x.type = "button";
-    x.setAttribute("aria-label", T[lang].close);
+    x.setAttribute("aria-label", T[lang].close + ": " + tab.book.title);
     x.onclick = e => { e.stopPropagation(); closeTab(tab.id); };
-    c.onclick = () => activateTab(tab.id);
-    c.onkeydown = e => { if (e.key === "Enter") activateTab(tab.id); };
     c.appendChild(x);
     bar.appendChild(c);
   });
@@ -1014,8 +1043,9 @@ window.addEventListener("popstate", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    closeMenu();
-    if (!$("bmpanel").hidden) $("bmpanel").hidden = true;
+    if (!$("tmenu").hidden) { closeMenu(); return; }
+    if (!$("bmpanel").hidden) { $("bmpanel").hidden = true; return; }
+    if (readerOpen) $("rback").click();
   }
 });
 let resizeTimer = 0;
@@ -1027,7 +1057,7 @@ window.addEventListener("resize", () => {
 /* ===== ЯЗЫК ===== */
 function setLang(l) {
   lang = l;
-  localStorage.setItem("lang", l);
+  try { localStorage.setItem("lang", l); } catch (e) {}
   $("btn-kz").classList.toggle("active", l === "kz");
   $("btn-ru").classList.toggle("active", l === "ru");
   document.documentElement.lang = l === "kz" ? "kk" : "ru";
@@ -1039,6 +1069,8 @@ function setLang(l) {
   $("theme-lbl").textContent = t.theme;
   $("theme-btn").setAttribute("aria-label", t.themeAria);
   $("bgsel").setAttribute("aria-label", t.bg);
+  $("booklang").setAttribute("aria-label", t.allLangs);
+  $("pgin").setAttribute("aria-label", t.pageWord);
   $("rback").textContent = t.back;
   [["pprev", t.prev], ["pnext", t.next], ["bmadd", t.bmAdd], ["bmlist", t.bmShow], ["zout", t.zoomOut],
    ["zin", t.zoomIn], ["inv", t.night], ["rdl", t.download]].forEach(x => {
